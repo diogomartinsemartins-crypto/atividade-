@@ -761,7 +761,38 @@ button.more-link{font:inherit;text-align:left;width:100%;cursor:pointer}
 .scene[data-loc="quarto"] .bg-room,.scene[data-loc="loja"] .bg-room{display:none}
 .scene[data-loc="quarto"] .bg-quarto,.scene[data-loc="loja"] .bg-loja{display:inline}
 .shadow{transform-box:view-box;transform-origin:180px 232px;transition:transform .6s ease}
-.scene[data-loc="loja"] .cat,.scene[data-loc="loja"] .shadow{transform:translate(-58px,0) scale(.84)}
+.scene[data-loc="loja"] .cat,.scene[data-loc="loja"] .shadow,.scene[data-loc="loja"] .moodsky{transform:translate(-58px,0) scale(.84)}   /* a nuvem de tristeza acompanha a Michonne na loja */
+.moodsky{transform-box:view-box;transform-origin:180px 232px;transition:opacity .8s ease,transform .6s ease}
+/* telhado à noite: céu em degradê, lua cheia, estrelas piscando, estrela cadente, prédios com janelas acesas e caixa-d'água */
+.lj-star{fill:var(--star)}
+.lj-tw{animation:ljtw 3.2s ease-in-out infinite}
+@keyframes ljtw{50%{opacity:.2}}
+.lj-moon{fill:var(--moon)}.lj-crater{fill:var(--moon-2);opacity:.55}.lj-halo{fill:var(--moon)}
+.lj-ncloud{fill:var(--cloud-hi);opacity:.3;animation:ljdrift 38s ease-in-out infinite}
+@keyframes ljdrift{50%{transform:translateX(26px)}}
+.lj-shoot{stroke:var(--star);stroke-width:1.6;stroke-linecap:round;opacity:0;animation:ljshoot 11s linear infinite}
+@keyframes ljshoot{0%,86%{opacity:0;transform:translate(0,0)}88%{opacity:1}95%{opacity:0;transform:translate(-50px,24px)}100%{opacity:0;transform:translate(-50px,24px)}}
+.lj-far{fill:var(--far-2)}.lj-mid{fill:var(--far-3)}.lj-mid2{fill:var(--far-line)}
+.lj-fwin{fill:var(--win);opacity:.45}.lj-wl{fill:var(--win);opacity:.8}.lj-wo{fill:var(--win-off)}
+.lj-red{fill:var(--torii);animation:ljblink 2.4s steps(1) infinite}
+@keyframes ljblink{50%{opacity:.15}}
+.lj-tank{fill:var(--far-line)}.lj-tank2{fill:var(--far-3)}.lj-leg{fill:none;stroke:var(--far-line);stroke-width:2}
+.lj-chim{fill:var(--tile)}.s-brick{fill:none;stroke:var(--roof-2);stroke-width:1.2;opacity:.7}.lj-cap{fill:var(--stone-2)}
+.lj-smoke{fill:var(--smoke);opacity:0;transform-box:fill-box;transform-origin:center;animation:ljsmoke 6s ease-out infinite}
+@keyframes ljsmoke{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.28}100%{opacity:0;transform:translate(10px,-46px) scale(1.7)}}
+.lj-tile{fill:none;stroke:var(--roof-2);stroke-width:1.6;opacity:.85}
+.lj-ridge{fill:var(--roof-2)}.lj-ridge-hi{fill:none;stroke:var(--tile-2);stroke-width:1.4;opacity:.6}
+.lj-shingle{fill:none;stroke:var(--roof-2);stroke-width:1.1}
+.lj-trim{fill:none;stroke:var(--wood-2);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.lj-ear{fill:var(--roof-2)}.lj-ear-in{fill:var(--i-pink-d);opacity:.8}
+.lj-warm{opacity:.9}
+.lj-wire{fill:none;stroke:var(--iron);stroke-width:1}
+.lj-b{animation:ljbulb 2.6s ease-in-out infinite}
+.lj-b1{fill:var(--lamp)}.lj-b2{fill:var(--i-pink)}.lj-b3{fill:var(--i-teal)}.lj-b4{fill:var(--i-orange)}
+@keyframes ljbulb{50%{opacity:.5}}
+.lj-f1{fill:var(--i-pink)}.lj-f2{fill:var(--i-teal)}.lj-f3{fill:var(--lamp)}
+.lj-pot{fill:var(--i-clay)}.lj-pot2{fill:var(--i-clay-d)}.lj-plant{fill:var(--leaf)}.lj-plant2{fill:var(--leaf2)}
+@media (prefers-reduced-motion:reduce){.lj-tw,.lj-ncloud,.lj-shoot,.lj-red,.lj-smoke,.lj-b{animation:none}.lj-shoot,.lj-smoke{display:none}}
 .f-wood{fill:var(--wood)}.f-wood2{fill:var(--wood-2)}.f-band{fill:var(--eye)}.f-star{fill:var(--ink);opacity:.7}
 .f-roof{fill:var(--roof)}.f-roof2{fill:var(--roof-2)}.s-tile{fill:none;stroke:var(--roof-2);stroke-width:3}
 .f-wcat{fill:var(--wcat);stroke:var(--wcat-rim);stroke-width:1.4}.f-wceye{fill:var(--i-blue)}.f-awn{fill:var(--awn)}.f-coin{fill:var(--coin)}
@@ -3591,25 +3622,71 @@ svg .bar{background:none}
 
             <!-- loja no telhado: céu da noite, a cidade ao longe e a barraca do gato branco -->
             <g class="bg-loja">
-              <rect y="-230" width="360" height="500" class="f-sky"/>
-              <g class="f-star"><circle cx="60" cy="-120" r="1.6"/><circle cx="140" cy="-92" r="1.2"/><circle cx="232" cy="-128" r="1.8"/><circle cx="300" cy="-70" r="1.3"/><circle cx="110" cy="-26" r="1.2"/><circle cx="272" cy="12" r="1.5"/><circle cx="186" cy="-58" r="1"/><circle cx="36" cy="30" r="1.3"/></g>
-              <circle cx="84" cy="-66" r="18" class="f-eye"/>
-              <circle cx="93" cy="-73" r="16" class="f-sky"/>
-              <g opacity=".7">
-                <rect x="14" y="118" width="42" height="98" class="f-house"/><rect x="14" y="118" width="42" height="98" fill="url(#winGrid)"/>
-                <rect x="60" y="92" width="34" height="124" class="f-steel"/><rect x="60" y="92" width="34" height="124" fill="url(#winGrid)"/>
-                <rect x="98" y="140" width="30" height="76" class="f-house"/>
-                <rect x="326" y="104" width="40" height="112" class="f-steel"/><rect x="326" y="104" width="40" height="112" fill="url(#winGrid)"/>
+              <defs>
+                <linearGradient id="ljSky" gradientUnits="userSpaceOnUse" x1="0" y1="-230" x2="0" y2="210">
+                  <stop offset="0" style="stop-color:var(--sky-deep)"/><stop offset=".7" style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--sky)"/>
+                </linearGradient>
+                <radialGradient id="ljGlow" cx=".5" cy="1" r=".8"><stop offset="0" style="stop-color:var(--rg-bairro);stop-opacity:.3"/><stop offset="1" style="stop-color:var(--rg-bairro);stop-opacity:0"/></radialGradient>
+                <radialGradient id="ljWarm"><stop offset="0" style="stop-color:var(--lamp);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--lamp);stop-opacity:0"/></radialGradient>
+                <pattern id="ljWin" width="14" height="18" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="4" height="6" class="lj-wl"/><rect x="9" y="4" width="4" height="6" class="lj-wo"/></pattern>
+                <pattern id="ljWin2" width="14" height="18" patternUnits="userSpaceOnUse" x="5" y="9"><rect x="3" y="4" width="4" height="6" class="lj-wo"/><rect x="9" y="4" width="4" height="6" class="lj-wl"/></pattern>
+                <pattern id="ljTile" width="18" height="14" patternUnits="userSpaceOnUse" y="206"><path class="lj-tile" d="M0 0a9 7 0 0 0 18 0M-9 7a9 7 0 0 0 18 0M9 7a9 7 0 0 0 18 0"/></pattern>
+                <pattern id="ljShingle" width="10" height="8" patternUnits="userSpaceOnUse" y="36"><path class="lj-shingle" d="M0 0a5 4 0 0 0 10 0M-5 4a5 4 0 0 0 10 0M5 4a5 4 0 0 0 10 0"/></pattern>
+              </defs>
+              <!-- céu da noite: escuro no alto, clareando no horizonte com o brilho da cidade -->
+              <rect x="-10" y="-230" width="380" height="500" fill="url(#ljSky)"/>
+              <ellipse cx="180" cy="210" rx="260" ry="120" fill="url(#ljGlow)"/>
+              <g class="lj-star">
+                <circle cx="52" cy="-128" r="1.3"/><circle cx="118" cy="-112" r="1"/><circle cx="150" cy="-138" r="1.5" class="lj-tw"/><circle cx="196" cy="-96" r="1.1"/>
+                <circle cx="236" cy="-130" r="1.7" class="lj-tw" style="animation-delay:1.1s"/><circle cx="276" cy="-104" r="1.1"/><circle cx="312" cy="-136" r="1.3"/><circle cx="300" cy="-62" r="1.4" class="lj-tw" style="animation-delay:2s"/>
+                <circle cx="132" cy="-58" r="1"/><circle cx="168" cy="-22" r="1.2" class="lj-tw" style="animation-delay:.6s"/><circle cx="252" cy="-40" r="1"/><circle cx="214" cy="4" r="1.2"/>
+                <circle cx="44" cy="-20" r="1.1"/><circle cx="96" cy="12" r="1" class="lj-tw" style="animation-delay:2.6s"/><circle cx="282" cy="24" r="1.2"/><circle cx="330" cy="-14" r="1"/>
+                <path d="M226 -70l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" class="lj-tw" style="animation-delay:1.6s"/>
+                <path d="M74 -146l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" class="lj-tw" style="animation-delay:.3s"/>
               </g>
-              <rect x="40" y="154" width="30" height="8" class="f-roof"/>
-              <rect x="44" y="160" width="22" height="46" class="f-roof2"/>
+              <line class="lj-shoot" x1="268" y1="-122" x2="252" y2="-114"/>
+              <!-- lua cheia com halo e crateras -->
+              <circle cx="88" cy="-46" r="42" class="lj-halo" opacity=".06"/><circle cx="88" cy="-46" r="29" class="lj-halo" opacity=".1"/>
+              <circle cx="88" cy="-46" r="19" class="lj-moon"/>
+              <circle cx="82" cy="-51" r="4" class="lj-crater"/><circle cx="95" cy="-40" r="3" class="lj-crater"/><circle cx="92" cy="-54" r="2" class="lj-crater"/><circle cx="80" cy="-39" r="1.6" class="lj-crater"/>
+              <g class="lj-ncloud"><ellipse cx="116" cy="-30" rx="36" ry="4.5"/><ellipse cx="128" cy="-34" rx="18" ry="5"/></g>
+              <g class="lj-ncloud" style="animation-duration:46s;animation-direction:reverse"><ellipse cx="238" cy="-24" rx="44" ry="5"/><ellipse cx="254" cy="-29" rx="20" ry="5.5"/></g>
+              <!-- cidade ao longe: silhueta com torre, antenas piscando e janelinhas acesas -->
+              <path class="lj-far" d="M14 212V120H40V104H56V120H68V88H74V70H78V88H90V132H112V112H124V40H128V22H130V40H136V112H150V140H172V126H196V100H206V92H214V100H226V136H250V118H270V128H290V84H300V60H304V84H318V110H346V212Z"/>
+              <circle cx="129" cy="20" r="2" class="lj-red"/><circle cx="302" cy="58" r="1.8" class="lj-red" style="animation-delay:1.2s"/><circle cx="76" cy="68" r="1.6" class="lj-red" style="animation-delay:.5s"/>
+              <g class="lj-fwin">
+                <rect x="126" y="50" width="2" height="3"/><rect x="126" y="62" width="2" height="3"/><rect x="126" y="86" width="2" height="3"/><rect x="72" y="96" width="2" height="3"/>
+                <rect x="296" y="92" width="2" height="3"/><rect x="296" y="104" width="2" height="3"/><rect x="200" y="106" width="2" height="3"/><rect x="208" y="118" width="2" height="3"/>
+                <rect x="256" y="124" width="2" height="3"/><rect x="48" y="112" width="2" height="3"/><rect x="160" y="148" width="2" height="3"/><rect x="236" y="142" width="2" height="3"/>
+              </g>
+              <!-- prédios mais perto: janelas acesas e apagadas, caixa-d'água em cima do da esquerda -->
+              <rect x="24" y="112" width="64" height="100" class="lj-mid"/><rect x="24" y="112" width="64" height="100" fill="url(#ljWin)"/>
+              <rect x="22" y="108" width="68" height="5" class="lj-mid2"/>
+              <path class="lj-leg" d="M46 108L44 90M66 108L68 90M44 98H68"/>
+              <rect x="40" y="74" width="32" height="18" rx="3" class="lj-tank"/><path class="lj-tank2" d="M40 80H72V82H40ZM40 86H72V88H40Z"/>
+              <polygon class="lj-tank" points="38,75 56,64 74,75"/>
+              <rect x="92" y="150" width="44" height="62" class="lj-mid"/><rect x="92" y="150" width="44" height="62" fill="url(#ljWin2)"/>
+              <rect x="298" y="92" width="56" height="120" class="lj-mid"/><rect x="298" y="92" width="56" height="120" fill="url(#ljWin2)"/>
+              <rect x="296" y="88" width="60" height="5" class="lj-mid2"/>
+              <path class="lj-leg" d="M318 88V68M314 74H322"/><circle cx="318" cy="66" r="1.8" class="lj-red" style="animation-delay:1.8s"/>
+              <!-- telhado da casa: telhas em escama, cumeeira e chaminé de tijolo com fumacinha -->
+              <circle cx="56" cy="138" r="5" class="lj-smoke"/><circle cx="56" cy="138" r="5" class="lj-smoke" style="animation-delay:2s"/><circle cx="56" cy="138" r="5" class="lj-smoke" style="animation-delay:4s"/>
+              <rect x="44" y="148" width="24" height="58" class="lj-chim"/>
+              <path class="s-brick" d="M44 156H68M44 164H68M44 172H68M44 180H68M44 188H68M44 196H68M52 148V156M60 156V164M52 164V172M60 172V180M52 180V188M60 188V196M52 196V204"/>
+              <rect x="40" y="143" width="32" height="7" rx="1.5" class="lj-cap"/>
               <path class="f-roof" d="M-10 204H370V270H-10Z"/>
-              <rect x="-10" y="200" width="380" height="8" class="f-roof2"/>
-              <path class="s-tile" d="M-10 222H370M-10 240H370M-10 258H370"/>
+              <rect x="-10" y="206" width="380" height="64" fill="url(#ljTile)"/>
+              <rect x="-10" y="199" width="380" height="9" rx="3" class="lj-ridge"/>
+              <path class="lj-ridge-hi" d="M-10 200.5H370"/>
+              <!-- vasinho com flor ao lado da barraca -->
+              <path class="lj-plant2" d="M316 190c-6-10-4-18 0-22c2 7 3 14 0 22z"/><path class="lj-plant" d="M316 190c5-9 9-12 13-13c-2 7-6 11-13 13zM316 190c-6-6-10-7-14-7c3 5 8 7 14 7z"/>
+              <circle cx="316" cy="166" r="3.2" class="lj-f1"/><circle cx="316" cy="166" r="1.3" class="lj-f3"/>
+              <path class="lj-pot" d="M307 190H325L322 205H310Z"/><rect x="306" y="188" width="20" height="4" rx="1.5" class="lj-pot2"/>
               <g class="hot" data-act="drawer" data-id="loja" role="button" tabindex="0" aria-label="Loja do Yuki, o gato branco: comprar peças com moedas" transform="translate(244 206) scale(.9) translate(-265 -206)">
                 <!-- fundo de tábuas com duas prateleiras de mercadorias -->
                 <rect x="209" y="84" width="112" height="84" class="f-wood"/>
                 <path class="s-plank" d="M231 86V166M253 86V166M275 86V166M297 86V166"/>
+                <ellipse cx="265" cy="126" rx="58" ry="44" fill="url(#ljWarm)" class="lj-warm"/>   <!-- luz quente da lojinha -->
                 <rect x="211" y="104" width="30" height="4" rx="1" class="f-wood2"/>
                 <rect x="289" y="104" width="30" height="4" rx="1" class="f-wood2"/>
                 <circle cx="220" cy="98.5" r="5.5" class="f-yarn"/><path class="s-yarn" d="M215.5 97q4.5 3 9-1"/>
@@ -3640,17 +3717,33 @@ svg .bar{background:none}
                 <rect x="206" y="172" width="118" height="34" class="f-wood"/>
                 <path class="s-plank" d="M206 183H324M206 194H324"/>
                 <circle cx="265" cy="189" r="9" class="f-coin"/><circle cx="265" cy="189" r="5.5" class="s-coinrim"/>
+                <!-- bandeirinhas na frente do balcão -->
+                <path class="lj-wire" d="M206 173.5Q265 179 324 173.5"/>
+                <path class="lj-f1" d="M210 174h9l-4.5 8z"/><path class="lj-f2" d="M224 175h9l-4.5 8z"/><path class="lj-f3" d="M238 176h9l-4.5 8z"/>
+                <path class="lj-f2" d="M283 176h9l-4.5 8z"/><path class="lj-f1" d="M297 175h9l-4.5 8z"/><path class="lj-f3" d="M311 174h9l-4.5 8z"/>
                 <!-- colunas e telhadinho de casinha -->
                 <rect x="202" y="80" width="7" height="126" rx="2" class="f-wood2"/><rect x="321" y="80" width="7" height="126" rx="2" class="f-wood2"/>
+                <!-- telhadinho de escamas com orelhinhas de gato na ponta -->
+                <polygon class="lj-ear" points="245,49 248,30 258,43"/><polygon class="lj-ear-in" points="248.5,45 249.5,35 255,42.5"/>
+                <polygon class="lj-ear" points="285,49 282,30 272,43"/><polygon class="lj-ear-in" points="281.5,45 280.5,35 275,42.5"/>
                 <polygon class="f-roof" points="196,80 265,36 334,80"/>
-                <path class="s-tile" d="M209 72H321M246 48H284"/>
+                <polygon points="196,80 265,36 334,80" fill="url(#ljShingle)"/>
+                <path class="lj-trim" d="M194 81L265 35L336 81"/>
                 <rect x="192" y="77" width="146" height="7" rx="2" class="f-roof2"/>
                 <!-- toldo listrado com babado -->
                 <path class="f-torii" d="M202 84h14v8h-14zM230 84h14v8h-14zM258 84h14v8h-14zM286 84h14v8h-14zM314 84h14v8h-14z"/>
                 <path class="f-awn" d="M216 84h14v8h-14zM244 84h14v8h-14zM272 84h14v8h-14zM300 84h14v8h-14z"/>
                 <path class="f-torii" d="M202 92a7 7 0 0 0 14 0zM230 92a7 7 0 0 0 14 0zM258 92a7 7 0 0 0 14 0zM286 92a7 7 0 0 0 14 0zM314 92a7 7 0 0 0 14 0z"/>
                 <path class="f-awn" d="M216 92a7 7 0 0 0 14 0zM244 92a7 7 0 0 0 14 0zM272 92a7 7 0 0 0 14 0zM300 92a7 7 0 0 0 14 0z"/>
-                <rect x="245" y="54" width="40" height="17" rx="5" class="f-wood2"/><text x="265" y="66.8" class="shop-sign">Loja</text>
+                <!-- luzinhas penduradas no toldo -->
+                <path class="lj-wire" d="M202 99Q230 103 265 99T328 99"/>
+                <circle cx="209" cy="101.8" r="2.3" class="lj-b lj-b1"/><circle cx="223" cy="102.6" r="2.3" class="lj-b lj-b2" style="animation-delay:.4s"/>
+                <circle cx="237" cy="102.8" r="2.3" class="lj-b lj-b3" style="animation-delay:.8s"/><circle cx="251" cy="102" r="2.3" class="lj-b lj-b4" style="animation-delay:1.2s"/>
+                <circle cx="279" cy="100.6" r="2.3" class="lj-b lj-b1" style="animation-delay:1.6s"/><circle cx="293" cy="100.8" r="2.3" class="lj-b lj-b2" style="animation-delay:2s"/>
+                <circle cx="307" cy="101.6" r="2.3" class="lj-b lj-b3" style="animation-delay:.2s"/><circle cx="321" cy="100.4" r="2.3" class="lj-b lj-b4" style="animation-delay:.6s"/>
+                <rect x="243" y="53" width="44" height="18" rx="5" class="f-wood2"/><rect x="245.5" y="55.5" width="39" height="13" rx="3.5" class="lj-trim" style="stroke-width:1"/>
+                <text x="265" y="66.4" class="shop-sign">Loja</text>
+                <circle cx="249.5" cy="62" r="1.7" class="f-coin"/><circle cx="280.5" cy="62" r="1.7" class="f-coin"/>
                 <!-- lampião pendurado na beirada -->
                 <circle cx="193" cy="102" r="14" class="f-lamp wc-glow"/>
                 <path class="s-rope" d="M193 84V93"/>
