@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#120E1D"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PetFocus"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR" translate="no"><head><meta charset=utf8><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#120E1D"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PetFocus"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>PetFocus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -108,7 +108,7 @@
   color-scheme:dark;
 }
 
-*,*::before,*::after{box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}   /* sem o quadrado azul do Chrome ao tocar */
 html,body{height:100%}
 body{
   margin:0; background:var(--desk); color:var(--ink);
@@ -269,7 +269,7 @@ input[type=text]::placeholder{color:var(--muted);opacity:1}
 
 /* quarto */
 .room{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
-.scene-wrap{position:relative;flex:1;min-height:0;background:var(--wall);overflow:hidden;touch-action:pan-y}   /* pan-y: o deslizar para os lados fica com o app (troca de cômodo), sem o navegador cancelar o gesto */
+.scene-wrap{position:relative;flex:1;min-height:0;background:var(--wall);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}   /* tocar e segurar na cena não seleciona nem abre a busca do Google */   /* pan-y: o deslizar para os lados fica com o app (troca de cômodo), sem o navegador cancelar o gesto */
 /* tristeza: nuvenzinhas em cima dela. Alegria abaixo de 15%: chovendo; de 15% a 20%: só as nuvens; de 20% em diante somem */
 .moodsky{opacity:0;transition:opacity .8s ease;pointer-events:none}
 .scene[data-sky="nuvem"] .moodsky,.scene[data-sky="chuva"] .moodsky{opacity:1}
