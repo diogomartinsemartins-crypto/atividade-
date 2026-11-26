@@ -826,7 +826,8 @@ button.more-link{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* móveis sem nome escrito: brilham ao passar o mouse ou focar, e dão um brilho de aviso ao entrar no cômodo */
 .hot{cursor:pointer;transition:filter .2s}
 .hot:focus{outline:none}
-.hot:hover,.hot:focus-visible{filter:drop-shadow(0 0 5px var(--primary)) brightness(1.1)}
+.hot:focus-visible{filter:drop-shadow(0 0 5px var(--primary)) brightness(1.1)}
+@media (hover:hover){.hot:hover{filter:drop-shadow(0 0 5px var(--primary)) brightness(1.1)}}   /* no celular o "hover" grudava depois do toque e pesava no zoom */
 .scene[data-loc="quarto"] .bg-quarto .hot,.scene[data-loc="loja"] .bg-loja .hot{animation:hothint 1.4s ease-in-out .5s 2}
 @keyframes hothint{50%{filter:drop-shadow(0 0 7px var(--primary)) brightness(1.12)}}
 .scene.slide-r{animation:roomr .32s ease-out}
@@ -884,6 +885,12 @@ button.more-link{font:inherit;text-align:left;width:100%;cursor:pointer}
 /* loja aberta: a câmera aproxima no Yuki (o gato branco); um balãozinho "…" ao lado dele conta a história dele */
 .scene{transform-origin:0 0;transition:transform .45s ease}
 .room.zoom-yuki .scene{transform:translate(var(--zx,0px),var(--zy,0px)) scale(var(--zs,1))}
+/* zoom liso no celular: durante o movimento a cena vira uma camada só e as animações de dentro pausam
+   (senão o celular redesenha a cena ampliada a cada quadro); a gaveta da loja tem altura fixa para o zoom não pular */
+.room.zooming .scene{will-change:transform}
+.room.zooming .scene *{animation-play-state:paused!important}
+.room.zoom-yuki .drawer{height:56%}
+.room.zoom-yuki .hot{filter:none!important;animation:none!important}
 .yk-dots{position:absolute;z-index:3;left:var(--ykx,50%);top:var(--yky,30%);transform:translate(-100%,-100%);display:none;align-items:center;gap:4px;min-width:48px;min-height:36px;padding:0 13px;border:0;border-radius:18px 18px 4px 18px;background:var(--ink);color:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;animation:ykpop .3s ease-out .35s both}
 .yk-dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:ykdot 1.2s ease-in-out infinite}
 .yk-dots i:nth-child(2){animation-delay:.15s}.yk-dots i:nth-child(3){animation-delay:.3s}
@@ -6487,9 +6494,27 @@ function renderCloset(){   /* (re)desenha a gaveta aberta; chamada pelo renderAl
   if(!d) return;
   d.hidden = !k;
   $('room').classList.toggle('drawer-open', !!k);
-  if(!k){ $('room').classList.remove('zoom-yuki'); yukiSay(false); return; }   /* fechou a loja: a câmera volta */
+  if(!k){   /* fechou a loja: a câmera volta */
+    if($('room').classList.contains('zoom-yuki')) startZooming($('room'));
+    $('room').classList.remove('zoom-yuki'); yukiSay(false);
+    ui.lojaReady = false; clearTimeout(ui.lojaT); ui.lojaT = 0;
+    return;
+  }
   var h = '';
-  if(k === 'loja'){
+  if(k === 'loja' && !ui.lojaReady){
+    /* o zoom começa na hora; as peças entram logo depois (montar as 48 de uma vez travava o começo do zoom no celular) */
+    setText('drTitle', 'Loja do telhado');
+    h = '<p class="hint">Abrindo a loja…</p>';
+    if(!ui.lojaT) ui.lojaT = setTimeout(function(){
+      ui.lojaT = 0;
+      if(ui.drawer !== 'loja') return;
+      ui.lojaReady = true;
+      renderCloset();
+      var fk = ui.lojaFocus, el = fk && document.querySelector('[data-fk="' + fk + '"]');
+      ui.lojaFocus = null;
+      if(el){ el.scrollIntoView({block:'nearest'}); el.focus({preventScroll:true}); }
+    }, 500);   /* logo depois do zoom (0,45 s) */
+  }else if(k === 'loja'){
     var list = ITEMS.filter(function(it){ return !owned(it.id) && !it.ex; }).sort(function(a, b){ return a.t - b.t || a.n.localeCompare(b.n); });
     setText('drTitle', 'Loja do telhado');
     h = list.length
@@ -6512,9 +6537,15 @@ function renderCloset(){   /* (re)desenha a gaveta aberta; chamada pelo renderAl
   setText('drCoins', String(state.moedas));
   placeDrawer();
 }
+function startZooming(room){   /* durante o zoom: camada só e animações pausadas (some sozinho no fim do movimento) */
+  room.classList.add('zooming');
+  clearTimeout(ui.zoomT);
+  ui.zoomT = setTimeout(function(){ room.classList.remove('zooming'); }, 520);
+}
 function placeDrawer(){   /* sobe a cena para a Michonne inteira caber acima da gaveta */
   var room = $('room'), d = $('drawer'), wrap = room.querySelector('.scene-wrap'), cat = room.querySelector('#scene .cat');
   var zoom = ui.drawer === 'loja' && !!wrap;
+  if(room.classList.contains('zoom-yuki') !== zoom) startZooming(room);
   room.classList.toggle('zoom-yuki', zoom);
   if(!zoom) yukiSay(false);
   if(zoom){ room.style.setProperty('--dpeek', '0px'); placeYuki(room, d, wrap); return; }
@@ -6554,6 +6585,7 @@ function yukiSay(on){
 }
 function openDrawer(k, focusKey){
   ui.drawer = k;
+  if(k === 'loja' && !ui.lojaReady){ ui.lojaFocus = focusKey || null; focusKey = null; }   /* a peça pedida ganha foco quando a loja termina de abrir */
   renderCloset();
   var el = focusKey && document.querySelector('[data-fk="' + focusKey + '"]');
   if(el){ el.scrollIntoView({block:'nearest'}); el.focus({preventScroll:true}); }
