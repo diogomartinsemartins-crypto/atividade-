@@ -8494,6 +8494,11 @@ connect();   /* sem banco, libera a virada do dia na hora */
 
 
 <script>/* app instalavel: guarda o app no celular para abrir sem internet */
-if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  var swOld = !!navigator.serviceWorker.controller, swT0 = Date.now(), swDone = false;
+  /* versao nova chegou logo ao abrir: recarrega uma vez para ja mostrar a nova */
+  navigator.serviceWorker.addEventListener('controllerchange', function(){ if(swOld && !swDone && Date.now() - swT0 < 15000){ swDone = true; location.reload(); } });
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function(r){ r.update(); }).catch(function(){}); });
+}
 </script>
 </body></html>

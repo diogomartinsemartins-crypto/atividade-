@@ -1,7 +1,7 @@
 /* PetFocus: deixa o app abrir mesmo sem internet.
    Sempre tenta a versão nova primeiro (assim as atualizações chegam a todos);
    sem internet, usa a última versão guardada no celular. */
-var CACHE = 'petfocus-v1';
+var CACHE = 'petfocus-v2';   /* v2: sempre confere com o GitHub se tem versão nova (antes o celular guardava o app velho por até 10 min) */
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function(e){
@@ -17,7 +17,7 @@ self.addEventListener('activate', function(e){
 self.addEventListener('fetch', function(e){
   var req = e.request;
   if(req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;   /* fontes do Google e o resto: direto da internet */
-  e.respondWith(fetch(req).then(function(res){
+  e.respondWith(fetch(req, {cache:'no-cache'}).then(function(res){   /* no-cache: pergunta ao GitHub se mudou (rápido quando não mudou) */
     if(res && res.ok){ var copy = res.clone(); caches.open(CACHE).then(function(c){ c.put(req, copy); }); }
     return res;
   }).catch(function(){
