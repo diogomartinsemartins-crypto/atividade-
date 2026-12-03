@@ -510,13 +510,12 @@ body.on-break .room-nav{display:none}
 .party-rw li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);text-align:left;font-size:14px}
 .party-rw svg{width:30px;height:30px;flex:none;color:var(--coin)}
 .party-card .btn{width:100%}
-.news-l{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%;max-height:38vh;overflow-y:auto;text-align:left}
-.news-l li{padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:14px;line-height:1.35}
-.news-all{display:grid;gap:18px}
-.news-all section{display:grid;gap:10px}
-.news-all h3{display:flex;align-items:center;gap:8px}
-.news-i{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-.news-i p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+/* v75: tela apagada no foco (embaixo do Iniciar) */
+.t-scr{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--surface-2)}
+.t-scr svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--primary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t-scr p{flex:1;margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.t-scr p b{color:var(--ink)}
+.t-scr .btn{flex:none;min-height:40px;padding:0 14px}
 /* v53: pergunta antes de comprar */
 #buyAsk{place-items:end center;padding:0;background:linear-gradient(rgba(6,4,12,0) 40%,rgba(6,4,12,.55) 72%)}
 #buyAsk.dim{background:rgba(6,4,12,.6)}
@@ -556,6 +555,13 @@ body.on-break .room-nav{display:none}
 .tut-btns{display:flex;gap:8px;width:100%;margin-top:4px}
 .tut-btns .btn{flex:1}
 .tut-skip{justify-self:center;min-height:40px;padding:0 12px;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* v75: novidades no jeito do tutorial, com cara de propaganda: selo "Novo", título grande e um botão para já usar */
+.tut-new{justify-self:start;display:inline-flex;align-items:center;gap:5px;margin:0;padding:4px 10px;border-radius:99px;background:var(--eye);color:var(--on-eye);font:800 11px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+.tut.full .tut-new{justify-self:center}
+.tut.news .tut-card h2{font-size:1.35rem}
+.tut.news.full .tut-card h2{font-size:1.6rem}
+.tut-act{width:100%}
+.tut.moving .tut-card{visibility:hidden}
 [data-motion="low"] :is(.tut-hole,.tut-card){transition:none}[data-motion="low"] .tut.full .tut-card{animation:none}
 /* lembretes: o que a Michonne avisa pelo sino */
 .rem-list{display:grid;gap:10px}
@@ -1818,10 +1824,6 @@ form [aria-invalid="true"]{border-color:var(--bad)!important;box-shadow:0 0 0 1p
 .hk-seg button[aria-checked="true"]{background:var(--primary);color:var(--on-primary)}
 .hform .hk-x{display:none}.hform.is-ck .hk-x{display:block}.hform.is-ck .hk-t{display:none}
 .hk-t,.hk-x{display:grid;gap:6px}.hform.is-ck .hk-x{display:grid}
-.eco-box{position:fixed;inset:0;z-index:95;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;background:var(--eco-bg);color:var(--eco-ink);text-align:center;cursor:pointer}
-.eco-box[hidden]{display:none}.eco-box b{font:600 3rem/1 var(--font-mono);color:var(--eco-ink2)}.eco-box span{font-size:15px}.eco-box small{max-width:260px;font-size:13px;line-height:1.4}
-body.eco .scene *{animation-play-state:paused!important}
-:root{--eco-bg:#000000;--eco-ink:#6E6680;--eco-ink2:#8C84A0}
 .help-pop .hp-t{margin:12px 0 6px;font-size:.95rem}.help-pop .tiers li{background:var(--surface-2)}
 .ch-info{scroll-margin:64px 0 84px}.ch-info svg{width:46px;height:46px}.ch-info b{font-size:15px}.ch-info span{display:block}
 .m-chest{width:46px;height:46px;flex:none}.m-head .m-chest{margin:-6px 0 -8px -4px}.m-head h2{margin-right:auto}
@@ -3202,16 +3204,16 @@ svg .bar{background:none}
         <input type="file" id="bkFile" accept=".json,application/json,text/plain" tabindex="-1" aria-hidden="true" hidden>
       </section>
       <ul class="more-list">
+        <li><a class="more-link" href="#virada"><b>Hora de virar o dia</b><span id="vhSub">Termina à meia-noite</span></a></li>
         <li><a class="more-link" href="#resumo"><b>Resumo da semana</b><span>Horas de foco, hábitos e provas concluídas</span></a></li>
         <li><a class="more-link" href="#mapa"><b>Mapa da viagem</b><span>As 10 paradas, o caminho percorrido e as voltas completas</span></a></li>
         <li><a class="more-link" href="#planejamento"><b>Planejamento</b><span>A semana, o mês e o tempo por atividade</span></a></li>
         <li><a class="more-link" href="#premios"><b>Meus prêmios</b><span>Cadastrar e editar os prêmios das roletas</span></a></li>
         <li><a class="more-link" href="#lembretes"><b>Lembretes</b><span>Do que a Michonne avisa: provas, entregas, missões e hábitos</span></a></li>
-        <li><a class="more-link" href="#virada"><b>Hora de virar o dia</b><span id="vhSub">Termina à meia-noite</span></a></li>
-        <li><a class="more-link" href="#novidades"><b>Novidades</b><span>O que mudou no app</span></a></li>
         <li><a class="more-link" href="#aparencia"><b>Aparência</b><span>Tamanho da letra, contraste e animações</span></a></li>
         <li><a class="more-link" href="#ajuda"><b>Como funciona</b><span>Respostas curtas, separadas por assunto</span></a></li>
       </ul>
+      <button type="button" class="btn more-btn" data-act="news-tour">Ver as novidades</button>
       <button type="button" class="btn more-btn" data-act="tut-again">Ver o tutorial de novo</button>
     </section>
 
@@ -5452,7 +5454,7 @@ svg .bar{background:none}
           <p><b>Como começar</b>: escolha no que focar e toque em Iniciar. O cronômetro aparece no alto da tela.</p>
           <p><b>Livre e provas</b>: o relógio mostra quanto tempo você está focando, e você encerra quando quiser. Se escolher uma meta, ela comemora quando você chegar lá e o relógio continua. O tempo focado em uma prova vai somando nela. <b>Hábito</b>: comemora no mínimo e vai até o máximo do dia.</p>
           <p><b>Viagem</b>: cada minuto de foco leva ela adiante. Até o máximo do hábito no dia conta inteiro; depois, conta metade. A cada 2 min você ganha 1 ponto (até 20 por dia), e os pontos liberam os cuidados com a Michonne.</p>
-          <p><b>Pausar</b>: ela espera parada na rua. Se você sair do app no meio da sessão, o cronômetro pausa sozinho e, ao voltar, você continua sem perder tempo nem pontos. <b>Voltar para casa</b>: encerra a sessão (pede confirmação) e a viagem continua de onde parou na próxima vez.</p>
+          <p><b>Pausar</b>: ela espera parada na rua. Se você for para outro app no meio da sessão, o cronômetro pausa sozinho e, ao voltar, você continua sem perder tempo nem pontos. <b>Tela apagada</b>: com a permissão (no quadro embaixo do Iniciar), apagar a tela não pausa: ela continua andando. <b>Voltar para casa</b>: encerra a sessão (pede confirmação) e a viagem continua de onde parou na próxima vez.</p>
           <p><b>Fim da sessão</b>: aparecem os pontos ganhos e você pode fazer uma pausa de 10 minutos.</p>
         </div>
         <!-- antes de começar: no que focar, quanto tempo e Iniciar -->
@@ -5488,6 +5490,12 @@ svg .bar{background:none}
         <div class="timer-row t-actions">
           <button type="button" class="btn primary" id="tGo" data-act="t-go">Iniciar</button>
           <button type="button" class="btn" id="tReset" data-act="t-reset">Voltar para casa</button>
+        </div>
+        <!-- v75: tela apagada. Com a permissão do navegador, apagar a tela não pausa; ir para outro app pausa -->
+        <div class="t-scr" id="tScr">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+          <p id="tScrX" role="status"></p>
+          <button type="button" class="btn" id="tScrBtn" data-act="scr-ok" hidden>Permitir</button>
         </div>
         <p class="t-cen" id="tCen"></p>
         <p class="t-stats" id="tStats"></p>
@@ -5592,12 +5600,6 @@ svg .bar{background:none}
         </div>
         <p class="f-hint" id="vhNow" role="status"></p></div>
       <p class="f-hint">As datas das provas e entregas continuam as do calendário.</p>
-    </section>
-
-    <!-- v73: o que mudou no app (textos em NEWS) -->
-    <section class="screen" id="s-novidades" data-screen="novidades" aria-labelledby="h-news" hidden>
-      <h2 id="h-news" tabindex="-1">Novidades</h2>
-      <div class="news-all" id="newsAll"></div>
     </section>
 
     <!-- v55 (P12): as respostas por assunto (cada texto mora em HELP e também aparece no "?" da tela dele) -->
@@ -5844,8 +5846,6 @@ svg .bar{background:none}
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<!-- v74: tela escura no foco (economia de bateria); um toque volta -->
-<div class="eco-box" id="ecoBox" data-act="eco-off" role="button" tabindex="0" aria-label="Tela escura para economizar bateria. Toque para voltar" hidden><b id="ecoClock">0:00</b><span id="ecoCity"></span><small>Tela escura para gastar menos bateria. Toque para ver a Michonne.</small></div>
 <!-- apagar hábito: confirmação com a Michonne tristinha -->
 <div class="flyer" id="flyer" aria-hidden="true"></div>
 <div class="party" id="delAsk" hidden>
@@ -5871,16 +5871,6 @@ svg .bar{background:none}
 </div>
 <!-- foco protegido: saiu do app no meio da sessão, ela esperou -->
 <!-- v63: aviso dos prêmios, na primeira missão -->
-<!-- v73: novidades, uma vez só depois de atualizar; dá para pular -->
-<div class="party" id="newsAsk" hidden>
-  <div class="party-card" role="dialog" aria-modal="true" aria-labelledby="newsT">
-    <svg class="ma-cat" viewBox="0 0 40 40" aria-hidden="true"><use href="#i-mich"/></svg>
-    <h2 id="newsT">Novidades no PetFocus</h2>
-    <ul class="news-l" id="newsL"></ul>
-    <button type="button" class="btn primary" id="newsGo" data-act="news-go">Ver novidades</button>
-    <button type="button" class="btn" id="newsNo" data-act="news-no">Pular</button>
-  </div>
-</div>
 <div class="party" id="pzAsk" hidden>
   <div class="party-card" role="dialog" aria-modal="true" aria-labelledby="pzT" aria-describedby="pzX">
     <svg class="ma-cat" viewBox="0 0 40 40" aria-hidden="true"><use href="#i-mich"/></svg>
@@ -5994,9 +5984,11 @@ svg .bar{background:none}
   <div class="tut-hole" id="tutHole" aria-hidden="true"></div>
   <div class="tut-card" id="tutCard" role="dialog" aria-modal="true" aria-labelledby="tutT" aria-describedby="tutX">
     <svg class="ma-cat" viewBox="0 0 40 40" aria-hidden="true"><use href="#i-mich"/></svg>
+    <p class="tut-new" id="tutNew" hidden>Novo</p>
     <p class="tut-n" id="tutN"></p>
     <h2 id="tutT"></h2>
     <p class="tut-x" id="tutX"></p>
+    <button type="button" class="btn primary tut-act" id="tutAct" data-act="tut-act" hidden></button>
     <div class="tut-btns">
       <button type="button" class="btn" id="tutBack" data-act="tut-back">Voltar</button>
       <button type="button" class="btn primary" id="tutNext" data-act="tut-next">Próximo</button>
@@ -6213,20 +6205,15 @@ var REM_ANTE = [1, 2, 3, 7];     /* lembretes de prova: começar a avisar quanto
 var REM_GAP = 25 * 1000;         /* um lembrete por vez, com 25 s entre eles */
 var REM_FRESH = 10 * MIN;        /* prova, missão ou hábito que você acabou de criar não gera lembrete na hora */
 var REM_AFTER = 15;              /* missões e hábitos: lembra a partir das 15 h */
-/* v73: novidades que o usuário vê (só o que o Diogo aprovar). A mais nova em cima; v sobe a cada lote; quem está começando não vê o aviso */
-var NEWS_V = 2;
-var NEWS = [   /* a mais nova primeiro */
-  {v:2, d:'2 de dezembro de 2026', l:[
-    ['Hábito de só marcar', 'Para coisas como acordar cedo: sem tempo, é só tocar em "Fiz hoje".'],
-    ['Tela acesa no foco', 'A tela não apaga sozinha durante o foco. Depois de 1 minuto sem tocar, ela escurece para poupar bateria; um toque volta.'],
-    ['Até 4 baús por dia', 'Um Mestre só, quando você completa o dia. O que cada baú dá fica no "?".']
-  ]},
-  {v:1, d:'1º de dezembro de 2026', l:[
-    ['Hora de virar o dia', 'Estuda depois da meia-noite? Em Mais, escolha até que horas o dia vai, e a sua noite conta para o mesmo dia.'],
-    ['Roupas em todas as poses', 'A Michonne agora usa as roupas comendo, andando no foco e dormindo. E chegaram os óculos de coração e de estrela.'],
-    ['Peças por nível', 'A cada cidade da viagem você sobe de nível e libera peças novas. Dá para provar as bloqueadas antes.'],
-    ['Baús novos', 'Bronze, Prata, Ouro e Mestre, nessa ordem no dia. Toque num baú para ver o que ele dá.']
-  ]}
+/* v75: novidades em forma de tour, igual ao tutorial: o app vai até cada tela e mostra o que mudou (pedido do Diogo: "que nem propaganda").
+   Só entra o que o Diogo aprovar. NEWS_V sobe a cada lote: quem já usava vê uma vez; quem está começando não vê. Dá para rever em Mais */
+var NEWS_V = 3;
+var NTOUR = [
+  {t:'Chegou novidade!', x:'A Michonne aprendeu {n} truques novos para o seu foco render mais. Vem ver: leva 20 segundos.'},
+  {go:'habitos', hk:1, sel:'#hAddForm .hk-pick', t:'Hábito de só marcar', x:'Acordar cedo, beber água, arrumar a cama: agora tem hábito sem cronômetro. Escolha Só marcar e, no dia, é só tocar em Fiz hoje.'},
+  {go:'passeio', sel:'#tScr', scr:1, t:'Pode apagar a tela', x:'No foco, a Michonne continua andando mesmo com a tela do celular apagada. Se você for para outro app, ela para e espera você voltar.',
+    xOff:'No foco, a tela fica acesa sozinha: não precisa ficar tocando nela. Se você for para outro app, a Michonne para e espera você voltar.'},
+  {go:'mais', sel:'#s-mais a[href="#virada"]', vh:1, t:'Você escolhe quando o dia acaba', x:'Estuda depois da meia-noite? Em Hora de virar o dia, escolha até 6 h da manhã. O que você fizer de madrugada conta para o dia que está terminando.'}
 ];
 var TALK_GAP = 12 * MIN;         /* falas soltas: no máximo uma a cada 12 min de app aberto */
 var TALK_MAX = 4;                /* e no máximo 4 por dia */
@@ -6242,7 +6229,7 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function num(x, d){ x = +x; return isFinite(x) ? x : d; }
 function freshCount(){ return {feed:0, play:0, walk:0, brush:0}; }   /* porções de cada cuidado */
 var FOCO_MIN = 1, FOCO_MAX = 180;
-function newFoco(dur){ return {dur:dur, restante:dur, fimEm:0, pausadoEm:0, habito:'', prova:'', cred:0, askMin:0, asking:0, away:0, livre:0, pdur:0, goal:0, goalHit:0, goalOn:0}; }   /* goalOn: "Com meta" escolhido; goal: a meta desta sessão em min; goalHit: já comemorou */   /* livre: sem tempo marcado, o relógio conta para cima; pdur: o tempo escolhido antes, que volta no fim */   /* away: pausou porque você saiu do app (ao voltar, ela pergunta se continua) */
+function newFoco(dur){ return {dur:dur, restante:dur, fimEm:0, pausadoEm:0, habito:'', prova:'', cred:0, askMin:0, asking:0, away:0, off:0, livre:0, pdur:0, goal:0, goalHit:0, goalOn:0}; }   /* v75 off: a pausa veio da tela apagando (ao voltar, o tempo apagado conta) */   /* goalOn: "Com meta" escolhido; goal: a meta desta sessão em min; goalHit: já comemorou */   /* livre: sem tempo marcado, o relógio conta para cima; pdur: o tempo escolhido antes, que volta no fim */   /* away: pausou porque você saiu do app (ao voltar, ela pergunta se continua) */
 /* cred: segundos desta rodada já creditados.
    Sessão de hábito: dura até o máximo do dia; askMin = ainda vai perguntar ao chegar no mínimo; asking = a pergunta está na tela */
 function newState(){
@@ -6422,6 +6409,7 @@ function normalize(x){
     f.askMin = f.habito && F0.askMin ? 1 : 0;
     f.asking = f.habito && F0.asking ? 1 : 0;
     f.away = F0.away && f.pausadoEm ? 1 : 0;
+    f.off = f.away && F0.off ? 1 : 0;   /* v75 */
     f.livre = F0.livre && !f.habito ? 1 : 0;   /* v13: prova também conta para cima */
     f.goalOn = F0.goalOn ? 1 : 0;
     f.goal = f.livre ? Math.max(0, Math.min(FOCO_MAX, Math.round(num(F0.goal, 0)))) : 0;
@@ -7660,7 +7648,8 @@ function tipHTML(k, now){
     var cc = calc(), goal = Math.ceil(cc.total * OK_RATIO), met = cc.total > 0 && cc.earned >= goal;
     return tipRow('p' + (met ? ' met' : ''), 'i-star', 'Pontos de hoje: ' + cc.earned + (cc.total ? ' de ' + cc.total : ''),
       'Vêm de missões, hábitos e foco. Liberam os cuidados com ela e os baús.',
-      '<p class="tt-m">' + (!cc.total ? dayNote(cc) : met ? 'Meta batida: o dia já conta como concluído.' : 'Meta do dia: ' + goal + ' pontos (' + Math.round(OK_RATIO * 100) + '%).') + '</p>') + tipLink('missoes', 'Ver missões');
+      '<p class="tt-m">' + (!cc.total ? dayNote(cc) : met ? 'Meta batida: o dia já conta como concluído.' : 'Meta do dia: ' + goal + ' pontos (' + Math.round(OK_RATIO * 100) + '%).') + '</p>' +
+      '<p class="tt-m">O dia acaba ' + vhAte(state.eh) + '.</p>') + tipLink('missoes', 'Ver missões') + tipLink('virada', 'Mudar a hora do fim do dia');   /* v75: a hora de virar o dia fica a um toque da estrela */
   }
   var open = shopOpen();
   return tipRow('c', 'i-coin', 'Moedas: ' + state.moedas, 'Vêm dos baús, das missões e do foco. ' + (open ? 'Compram peças e comida na loja do Yuki.' : 'A loja do Yuki abre com o seu primeiro baú.')) +
@@ -9080,14 +9069,14 @@ function renderResumo(){
 
 /* ---------- telas: rota pelo #nome ---------- */
 /* a Michonne fica sempre no centro; cada ícone abre um painel por cima dela (#michonne = nenhum painel) */
-var SCREENS = ['michonne', 'cozinha', 'brinquedos', 'loja', 'missoes', 'provas', 'baus', 'mais', 'habitos', 'planejamento', 'premios', 'passeio', 'mapa', 'resumo', 'lembretes', 'ajuda', 'aparencia', 'virada', 'novidades'];
+var SCREENS = ['michonne', 'cozinha', 'brinquedos', 'loja', 'missoes', 'provas', 'baus', 'mais', 'habitos', 'planejamento', 'premios', 'passeio', 'mapa', 'resumo', 'lembretes', 'ajuda', 'aparencia', 'virada'];   /* v75: a tela Novidades virou um tour (o #novidades antigo abre o quarto) */
 var ROOMS = ['michonne', 'cozinha', 'brinquedos', 'loja'];   /* cômodos (sem painel): quarto da Michonne (v43: a sala e o quarto viraram um só), cozinha (v37), sala de brinquedos (v35) e loja do telhado */
 var ROOM_LOC = ['room', 'cozinha', 'brinq', 'loja'];
 var NAV_ROOMS = 3;   /* v44: arrastar e as setas passam só pelos 3 primeiros; a loja do telhado abre pelo botão Loja */
 var ROOM_NAME = ['Quarto', 'Cozinha', 'Brinquedos', 'Telhado'];   /* v62: o lugar é o telhado; a loja que fica nele é a Loja do Yuki */
 var ROOM_LINE = ['', 'Abra a geladeira, aqui embaixo, para dar comida a ela.', 'Toque em Brinquedos, aqui embaixo, e escolha com o que ela brinca.','O Yuki acena: “Miau! Toque em mim para abrir a loja.”'];
-var NAV_OF = {planejamento:'mais', premios:'mais', mapa:'habitos', resumo:'mais', lembretes:'mais', ajuda:'mais', aparencia:'mais', virada:'mais', novidades:'mais'};
-var SCREEN_NAME = {michonne:'Michonne', cozinha:'Cozinha', brinquedos:'Brinquedos', quarto:'Quarto', loja:'Telhado', missoes:'Missões', baus:'Baús', mais:'Mais', habitos:'Hábitos', planejamento:'Planejamento', premios:'Meus prêmios', passeio:'Focar', mapa:'Mapa da viagem', provas:'Provas', resumo:'Resumo da semana', lembretes:'Lembretes', ajuda:'Como funciona', aparencia:'Aparência', virada:'Hora de virar o dia', novidades:'Novidades'};
+var NAV_OF = {planejamento:'mais', premios:'mais', mapa:'habitos', resumo:'mais', lembretes:'mais', ajuda:'mais', aparencia:'mais', virada:'mais'};
+var SCREEN_NAME = {michonne:'Michonne', cozinha:'Cozinha', brinquedos:'Brinquedos', quarto:'Quarto', loja:'Telhado', missoes:'Missões', baus:'Baús', mais:'Mais', habitos:'Hábitos', planejamento:'Planejamento', premios:'Meus prêmios', passeio:'Focar', mapa:'Mapa da viagem', provas:'Provas', resumo:'Resumo da semana', lembretes:'Lembretes', ajuda:'Como funciona', aparencia:'Aparência', virada:'Hora de virar o dia'};
 function curRoute(){ var r = (location.hash || '').replace(/^#/, ''); if(r === 'armario' || r === 'quarto') r = 'michonne'; return SCREENS.indexOf(r) >= 0 ? r : 'michonne'; }
 /* v55 (P09): o caminho entre os painéis, para o voltar. Os ícones de baixo e o × recomeçam o caminho; um atalho dentro de um painel guarda de onde você veio */
 var TABS = ['missoes', 'provas', 'habitos', 'baus', 'mais'];
@@ -9158,7 +9147,7 @@ function showScreen(focus){
   if(r === 'mais'){ if(prev !== r) bkErr(''); bkSync(); }
   if(r === 'aparencia') renderLook();
   if(r === 'virada' || r === 'mais') renderVh();
-  if(r === 'novidades'){ renderNews(); newsSeen(); }
+  if(r === 'passeio') renderScr();
   if(r === 'baus'){   /* quantos prêmios cadastrados, no atalho de Meus prêmios */
     var np = state.prizes.simples.length + state.prizes.bom.length + state.prizes.mestre.length;
     setText('myPrizesSub', np ? np + (np === 1 ? ' prêmio cadastrado' : ' prêmios cadastrados') + ' · toque para ver e mudar' : 'Nenhum prêmio cadastrado · toque para cadastrar ou receber sugestões');
@@ -9180,7 +9169,7 @@ function showScreen(focus){
 /* ---------- ajuda (v55, P12): cada assunto é escrito uma vez só; aparece no "?" da tela e em Mais → Como funciona ---------- */
 var HELP = {
   dia:[
-    ['Começo e fim', 'O dia começa na primeira vez que você abre o app depois da virada e termina à meia-noite. O que não foi feito fica para o dia seguinte.'],
+    ['Começo e fim', 'O dia começa na primeira vez que você abre o app depois da virada e termina à meia-noite, ou na hora que você escolher. O que não foi feito fica para o dia seguinte.'],
     ['Mudar a hora', 'Em Mais → Hora de virar o dia, escolha de meia-noite a 6 h. O que você fizer de madrugada conta para o dia que está terminando. Vale a partir do próximo dia.'],
     ['Dia concluído', 'Com ' + Math.round(OK_RATIO * 100) + '% dos pontos do dia, ele conta como concluído e a sequência cresce.'],
     ['Sequência', 'Volta a zero com menos que isso, ou com um dia inteiro sem abrir o app.']
@@ -9196,8 +9185,8 @@ var HELP = {
     ['O que é', 'Uma sessão para estudar, ler, treinar, trabalhar: o que você quiser. Enquanto o relógio corre, a Michonne passeia pelo mundo.'],
     ['O que você ganha', 'A cada 2 minutos, 1 ponto (até ' + FOCO_PTS_MAX + ' por dia). A cada 10 minutos, ' + F_COINS + ' moedas. E cerca de 1% de alegria por minuto (até ' + FOCO_JOY_MAX + '% por dia).'],
     ['Minutos', 'O app conta minutos completos. Os segundos que sobram ficam guardados e entram na próxima sessão.'],
-    ['Pausa', 'Ela espera na rua. Se você sair do app, o relógio pausa sozinho e, ao voltar, continua de onde parou.'],
-    ['Tela', 'Durante o foco a tela fica acesa, sem você precisar tocar. Depois de 1 minuto sem tocar, ela escurece para gastar menos bateria; um toque volta. Apagar a tela pelo botão do celular pausa, como sair do app.'],
+    ['Pausa', 'Ela espera na rua. Se você for para outro app, o relógio pausa sozinho e, ao voltar, continua de onde parou.'],
+    ['Tela apagada', 'Toque em Permitir no quadro embaixo do Iniciar (é uma vez só): com a tela apagada, a Michonne continua andando e o tempo conta. Onde o navegador não deixa (como no iPhone), a tela fica acesa durante o foco, sem você precisar tocar.'],
     ['Prova chegando', 'Com prova ou entrega em até ' + WB_DAYS + ' dias, o botão Focar diz qual é e já abre com ela escolhida.'],
     ['Atalho', 'O botão Focar também está no cartão de cada hábito e de cada prova.']
   ],
@@ -9424,12 +9413,12 @@ function renderRem(){
 var TUT = [
   {t:'Boas-vindas ao PetFocus!', x:'Esta é a Michonne, sua gata. Quando você foca e cumpre suas tarefas, ela fica alimentada e feliz. Quer ver como o app funciona? São {n} passos rápidos.'},
   {sel:'.topbar .needs', t:'Comida e alegria', x:'Estas barras mostram como ela está. No primeiro dia elas começam na metade; depois, a cada dia novo, ela acorda de barriga vazia. As barras caem com o tempo: zeradas por muito tempo, ela não aguenta. Toque nelas para ver o que fazer.'},
-  {sel:'#ptsPill', t:'Pontos do dia', x:'Missões, hábitos e sessões de foco dão pontos. A estrela mostra quantos você já fez hoje. Toque nela, ou nas moedas, para saber mais. O dia vira sozinho à meia-noite; dá para mudar a hora em Mais.'},
+  {sel:'#ptsPill', t:'Pontos do dia', x:'Missões, hábitos e sessões de foco dão pontos. A estrela mostra quantos você já fez hoje. Toque nela, ou nas moedas, para saber mais. O dia vira sozinho à meia-noite; dá para mudar a hora em Mais → Hora de virar o dia.'},
   {sel:'#actionsRow', t:'Cuidar dela', x:'Os botões aqui embaixo mudam com o cômodo. No quarto: Guarda-roupa e Escovar. Na cozinha: a Geladeira, com a comida. Na sala de brinquedos: o baú de Brinquedos. Os pontos liberam comida, brincadeira e escovinha, e o anel em volta do botão mostra quanto falta. Você também pode tocar nela para fazer carinho.'},
   {sel:'#walkBtn', t:'Focar', x:'Começa uma sessão de foco. Serve para estudar, ler, treinar, trabalhar: o que você quiser fazer sem se distrair. Enquanto o relógio corre, a Michonne passeia pelo mundo com você. Se você sair do app, a sessão pausa e ela te espera. Quando uma prova ou entrega está perto, o botão diz qual é.'},
   {sel:'.nav [data-nav="missoes"]', t:'Missões', x:'As tarefas do seu dia. Cada uma que você cumpre dá pontos, e os pontos liberam os cuidados com ela.'},
   {sel:'.nav [data-nav="provas"]', t:'Provas', x:'Suas provas e entregas. Cadastre a matéria e a data, e a Michonne avisa quando estiver chegando. No cartão de cada uma, Focar começa a estudar e + Missão cria uma tarefa para hoje.'},
-  {sel:'.nav [data-nav="habitos"]', t:'Hábitos', x:'O que você quer fazer toda semana, como estudar inglês. Você escolhe quantos dias e o tempo mínimo e máximo por dia.'},
+  {sel:'.nav [data-nav="habitos"]', t:'Hábitos', x:'O que você quer fazer toda semana, como estudar inglês. Você escolhe quantos dias e o tempo mínimo e máximo por dia, ou Só marcar, para o que não se mede em minutos.'},
   {sel:'.nav [data-nav="baus"]', t:'Baús e prêmios', x:'Até 4 baús por dia: Bronze, Prata, Ouro e, ao completar tudo, Mestre. Cada um tem uma roleta de prêmios que você mesmo escolhe: algo que gostaria de se dar de presente ao concluir uma atividade, como um episódio de série ou um doce. Cadastre os seus em Baús → Meus prêmios. Todo baú também dá moedas.'},
   {sel:'#roomNav', t:'Quarto, cozinha e brinquedos', x:'Toque no nome do cômodo, use as setas ou arraste a tela para o lado. No quarto, o Guarda-roupa veste a Michonne e decora o quarto. Na cozinha e na sala de brinquedos, o botão Loja leva ao telhado, onde fica a Loja do Yuki: as peças se compram com moedas.{lock}'},
   {sel:'#bellBtn', t:'Mensagens e lembretes', x:'Quando ela quer falar com você, o sino balança. Os lembretes de provas, entregas, missões e hábitos vêm em português. O resto é conversa de gata: toque em Traduzir.'},
@@ -9440,45 +9429,52 @@ function tutCan(){
     !document.querySelector('.party:not([hidden])');
 }
 /* ---------- v73: hora de virar o dia e novidades ---------- */
+function vhAte(h){ return !h ? 'à meia-noite' : (h === 1 ? 'à ' : 'às ') + h + ' h'; }
 function renderVh(){
   document.querySelectorAll('[data-act="vh"]').forEach(function(b){ b.setAttribute('aria-checked', String(+b.getAttribute('data-id') === state.vh)); });
-  var ate = function(h){ return !h ? 'à meia-noite' : (h === 1 ? 'à ' : 'às ') + h + ' h'; };
-  setText('vhSub', 'Termina ' + ate(state.vh));
+  setText('vhSub', 'Termina ' + vhAte(state.vh) + ' · toque para mudar');
   setText('vhNow', state.dayStart && !state.dayEnded && state.vh !== state.eh
-    ? 'O dia de hoje ainda termina ' + ate(state.eh) + '. A hora nova vale a partir do próximo dia.'
-    : 'O dia de hoje termina ' + ate(state.eh) + '.');
+    ? 'O dia de hoje ainda termina ' + vhAte(state.eh) + '. A hora nova vale a partir do próximo dia.'
+    : 'O dia de hoje termina ' + vhAte(state.eh) + '.');
 }
 function newsSeen(){ if(state.nv >= NEWS_V) return; state.nv = NEWS_V; persist(); }
-function renderNews(){
-  $('newsAll').innerHTML = NEWS.map(function(g){
-    return '<section><h3>' + esc(g.d) + '</h3>' + g.l.map(function(x){ return '<div class="news-i"><b>' + esc(x[0]) + '</b><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</section>';
-  }).join('');
-}
-function maybeNews(now){   /* só para quem já usava, uma vez por atualização, com ela em casa e nada aberto */
+function maybeNews(now){   /* só para quem já usava, uma vez por atualização, com ela em casa e nada aberto: abre o tour das novidades */
   if(!state.tut || ui.tutOn || state.nv >= NEWS_V || now < (ui.tutAt || 0) || !tutCan() || ui.screen !== 'michonne' || ui.drawer || ui.chatOpen || ui.topTip) return;
-  var l = [];
-  NEWS.forEach(function(g){ if(g.v > state.nv) l = l.concat(g.l); });
-  if(!l.length){ newsSeen(); return; }
-  $('newsL').innerHTML = l.slice(0, 4).map(function(x){ return '<li><b>' + esc(x[0]) + '</b></li>'; }).join('') + (l.length > 4 ? '<li>E mais ' + (l.length - 4) + '</li>' : '');
-  $('newsAsk').hidden = false;
-  $('newsGo').focus({preventScroll:true});
+  newsSeen();   /* uma vez só, mesmo que feche o app no meio; dá para rever em Mais */
+  tutStart(0, 'news');
 }
 /* o site (GitHub) só recarrega para atualizar quando isto diz que não atrapalha: em casa, sem foco, sem nada aberto */
 window.petfocusLivre = function(){ return tutCan() && !ui.tutOn && ROOMS.indexOf(ui.screen) >= 0 && !ui.drawer && !ui.chatOpen && !ui.topTip && !$('scene').getAttribute('data-fx'); };
 function maybeTut(now){ if(!state.tut && !ui.tutOn && now >= (ui.tutAt || 0) && tutCan()) tutStart(0); }
-function tutStart(i){
+/* v75: o mesmo motor serve ao tutorial (TUT) e ao tour das novidades (NTOUR, ui.tour === 'news') */
+function tourL(){ return ui.tour === 'news' ? NTOUR : TUT; }
+function tutStart(i, kind){
+  ui.tour = kind === 'news' ? 'news' : 'tut';
   ui.tutOn = true; ui.tutI = i; ui.tutDir = 1;
   closeTip(false);
   closeChat(false);
   if(ui.drawer) closeDrawer();
   var away = ui.screen !== 'michonne' || (ui.room || 0);
   if(away) go('michonne');
+  $('tut').classList.toggle('news', ui.tour === 'news');
   $('tut').hidden = false;
   tutShow();
   if(away) setTimeout(function(){ if(ui.tutOn) tutShow(); }, 380);   /* o painel fecha com animação: confere a posição de novo */
 }
+/* v75: no tour, o formulário de hábito abre de verdade com "Só marcar" escolhido (sem abrir o teclado) e fecha ao sair do passo */
+function tutHk(on){
+  var f = $('hAddForm'), b = $('hNewBtn');
+  if(on){ if(f.hidden){ ui.tutHk = 1; f.hidden = false; b.hidden = true; b.setAttribute('aria-expanded', 'true'); hkSet(f, true); } return; }
+  if(!ui.tutHk) return;
+  ui.tutHk = 0; f.hidden = true; b.hidden = false; b.setAttribute('aria-expanded', 'false'); fClearAll(f); hkSet(f, false);
+}
+function tutAct(){   /* o botão de ação do passo: já usar a novidade */
+  var S = tourL()[ui.tutI];
+  if(S && S.scr){ scrAsk(function(){ if(ui.tutOn) tutShow(); }); return; }
+  if(S && S.vh){ tutEnd(); go('virada'); }
+}
 function tutTarget(i){   /* o retângulo que junta tudo o que o passo destaca (ex.: os três botões de cuidado) */
-  var s = TUT[i] && TUT[i].sel, u = null;
+  var s = tourL()[i] && tourL()[i].sel, u = null;
   if(!s) return null;
   [].forEach.call(document.querySelectorAll(s), function(e){
     var r = e.getBoundingClientRect();
@@ -9490,18 +9486,34 @@ function tutTarget(i){   /* o retângulo que junta tudo o que o passo destaca (e
   return u;
 }
 function tutShow(){
-  var i = ui.tutI, S = TUT[i], box = $('tut'), card = $('tutCard'), hole = $('tutHole'), r = i ? tutTarget(i) : null;
+  var L = tourL(), i = ui.tutI, S = L[i], box = $('tut'), card = $('tutCard'), hole = $('tutHole'), news = ui.tour === 'news';
+  tutHk(!!S.hk);
+  if(S.go && ui.screen !== S.go){   /* v75: o passo mora em outra tela: vai até ela e espera o painel abrir */
+    box.classList.add('moving');
+    go(S.go);
+    clearTimeout(ui.tutT);
+    ui.tutT = setTimeout(function(){ if(ui.tutOn && tourL()[ui.tutI] === S){ box.classList.remove('moving'); tutShow(); } }, 450);
+    return;
+  }
+  box.classList.remove('moving');
+  if(S.go && S.sel){ var el = document.querySelector(S.sel); if(el) el.scrollIntoView({block:'center', behavior:'auto'}); }
+  var r = i ? tutTarget(i) : null;
   if(i && !r){   /* essa parte não está na tela agora: segue para a próxima (ou volta) */
-    if(ui.tutDir < 0 && i > 1) ui.tutI--; else if(i < TUT.length - 1) ui.tutI++; else { tutEnd(); return; }
+    if(ui.tutDir < 0 && i > 1) ui.tutI--; else if(i < L.length - 1) ui.tutI++; else { tutEnd(); return; }
     tutShow(); return;
   }
   box.classList.toggle('full', !i);
+  $('tutNew').hidden = !news || !i;
   $('tutN').hidden = !i;
-  setText('tutN', i ? 'Passo ' + i + ' de ' + (TUT.length - 1) : '');
-  setText('tutT', S.t); setText('tutX', S.x.replace('{n}', TUT.length - 1).replace('{lock}', shopOpen() ? '' : ' A loja e o guarda-roupa abrem com o seu primeiro baú.'));
+  setText('tutN', i ? (news ? 'Novidade ' : 'Passo ') + i + ' de ' + (L.length - 1) : '');
+  var x = S.scr && IDL.ok ? S.x + ' Já está ligado neste celular.' : S.scr && !scrCan() ? S.xOff : S.x;
+  setText('tutT', S.t); setText('tutX', x.replace('{n}', L.length - 1).replace('{lock}', shopOpen() ? '' : ' A loja e o guarda-roupa abrem com o seu primeiro baú.'));
+  var act = S.scr && IDL.st === 'prompt' ? 'Permitir agora' : S.vh ? 'Escolher a hora' : '';
+  $('tutAct').hidden = !act; if(act) setText('tutAct', act);
   $('tutBack').hidden = i < 2;
-  setText('tutNext', !i ? 'Ver o tutorial' : i === TUT.length - 1 ? 'Entendi' : 'Próximo');
-  $('tutSkip').hidden = i === TUT.length - 1;
+  setText('tutNext', !i ? (news ? 'Mostrar' : 'Ver o tutorial') : i === L.length - 1 ? (news ? 'Fechar' : 'Entendi') : 'Próximo');
+  $('tutSkip').hidden = i === L.length - 1;
+  setText('tutSkip', news && !i ? 'Agora não' : 'Pular tudo');
   if(!i){ card.style.left = ''; card.style.top = ''; }
   else{
     var B = box.getBoundingClientRect(), pad = 6;
@@ -9517,13 +9529,17 @@ function tutShow(){
 function tutGo(d){
   ui.tutDir = d;
   var n = ui.tutI + d;
-  if(n >= TUT.length){ tutEnd(); return; }
+  if(n >= tourL().length){ tutEnd(); return; }
   ui.tutI = Math.max(0, n);
   tutShow();
 }
 function tutEnd(){
-  ui.tutOn = false;
-  $('tut').hidden = true;
+  var news = ui.tour === 'news';
+  ui.tutOn = false; ui.tour = 'tut';
+  clearTimeout(ui.tutT);
+  $('tut').hidden = true; $('tut').classList.remove('news', 'moving');
+  tutHk(false);
+  if(news && ui.screen !== 'michonne') go('michonne');   /* v75: o tour das novidades termina em casa */
   var now = Date.now(), ft = !state.tut;
   if(ft){   /* primeira vez: só agora ela fala (a instrução de por onde começar) */
     state.tut = 1;
@@ -9674,23 +9690,59 @@ function fmt(s){
   return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
 }
 function fLeft(now){ var f = state.foco; return f.fimEm ? Math.max(0, Math.ceil((f.fimEm - now) / 1000)) : f.restante; }
-/* v74: no foco a tela fica acesa (ela apagar sozinha pausava a sessão); sem tocar por 1 min, a tela escurece para gastar menos bateria. Apagar pelo botão continua pausando */
-var WAKE = {lock:null, req:0, t:Date.now()}, ECO_MS = 60000;
+/* v75: tela apagada no foco (pedido do Diogo: "roda mesmo se o celular desligar; ao sair do app, ela espera").
+   O navegador avisa quando a tela apaga (IdleDetector, com a permissão da pessoa; testado no Chrome do Android):
+   - a tela apagou (pelo botão ou sozinha): ao voltar, o tempo apagado conta, como se ela nunca tivesse parado;
+   - foi para outro app: pausa e ela espera, como antes.
+   Sem a permissão (ou no iPhone, que não tem isso), a tela fica acesa durante o foco, sem precisar tocar (a tela escura da v74 saiu). */
+var IDL = {st:'', ok:false, d:null, offAt:0}, OFF_GAP = 5000;
+function scrCan(){ return IDL.ok || IDL.st === 'prompt'; }
+function idlInit(){
+  if(!('IdleDetector' in window) || !window.isSecureContext || !navigator.permissions){ IDL.st = 'no'; renderScr(); return; }
+  navigator.permissions.query({name:'idle-detection'}).then(function(p){
+    IDL.st = p.state;
+    p.onchange = function(){ IDL.st = p.state; idlStart(); renderScr(); };
+    idlStart(); renderScr();
+  }).catch(function(){ IDL.st = 'no'; renderScr(); });
+}
+function idlStart(){
+  if(IDL.st !== 'granted' || IDL.d) return Promise.resolve();
+  var d;
+  try{ d = new IdleDetector(); }catch(e){ return Promise.resolve(); }
+  IDL.d = d;
+  d.addEventListener('change', function(){ if(d.screenState === 'locked') idlOff(); else IDL.offAt = 0; });
+  return d.start({threshold:60000}).then(function(){ IDL.ok = true; renderScr(); wakeSync(); }).catch(function(){ IDL.d = null; IDL.ok = false; renderScr(); });
+}
+function idlOff(){   /* a tela apagou: se a pausa acabou de acontecer (ou acontece já já), ela veio da tela, não de outro app */
+  var f = state.foco, now = Date.now();
+  IDL.offAt = now;
+  if(document.hidden && f.away && f.pausadoEm && !f.off && now - f.pausadoEm <= OFF_GAP){ f.off = 1; persist(); }
+}
+function scrAsk(after){   /* "Permitir": o navegador pergunta uma vez */
+  if(IDL.st !== 'prompt' || !window.IdleDetector || !IdleDetector.requestPermission){ if(after) after(); return; }
+  IdleDetector.requestPermission().then(function(st){ IDL.st = st; if(st !== 'granted') toast('Sem a permissão, a tela fica acesa durante o foco.'); return idlStart(); })
+    .catch(function(){}).then(function(){ renderScr(); if(after) after(); });
+}
+function renderScr(){
+  var x = $('tScrX'), b = $('tScrBtn');
+  if(!x) return;
+  if(IDL.ok) x.innerHTML = '<b>Pode apagar a tela.</b> A Michonne continua andando. Se for para outro app, ela para e espera.';
+  else if(IDL.st === 'prompt') x.innerHTML = '<b>Quer apagar a tela no foco?</b> Permita uma vez, e ela continua andando com a tela apagada.';
+  else x.innerHTML = '<b>A tela fica acesa no foco.</b> Não precisa tocar nela. Se for para outro app, a Michonne para e espera.';
+  b.hidden = IDL.st !== 'prompt';
+}
+/* tela acesa: só quando apagar a tela pausaria (sem a permissão) */
+var WAKE = {lock:null, req:0};
 function wakeSync(){
-  var on = !!(state.walk && state.foco.fimEm && !state.dead && !document.hidden);
+  var on = !!(state.walk && state.foco.fimEm && !state.dead && !document.hidden && !IDL.ok);
   if(on && !WAKE.lock && !WAKE.req && navigator.wakeLock && navigator.wakeLock.request){
     WAKE.req = 1;
     navigator.wakeLock.request('screen').then(function(l){ WAKE.req = 0; WAKE.lock = l; l.addEventListener('release', function(){ WAKE.lock = null; }); wakeSync(); }).catch(function(){ WAKE.req = 0; });
   }
   if(!on && WAKE.lock){ try{ WAKE.lock.release(); }catch(e){} WAKE.lock = null; }
-  var dim = on && Date.now() - WAKE.t >= ECO_MS && !document.querySelector('.party:not([hidden])') && $('modal').hidden;
-  if(document.body.classList.contains('eco') !== dim){ document.body.classList.toggle('eco', dim); $('ecoBox').hidden = !dim; }
-  if(dim){ setText('ecoClock', $('wcClock').textContent); setText('ecoCity', $('wcCity').textContent); }
 }
-function ecoOff(){ WAKE.t = Date.now(); wakeSync(); }
 setInterval(wakeSync, 1000);
-['pointerdown', 'keydown', 'wheel'].forEach(function(ev){ document.addEventListener(ev, function(){ if(!document.body.classList.contains('eco')) WAKE.t = Date.now(); }, {capture:true, passive:true}); });
-document.addEventListener('visibilitychange', function(){ if(!document.hidden) WAKE.t = Date.now(); wakeSync(); });
+document.addEventListener('visibilitychange', wakeSync);
 function fBusy(){ var f = state.foco; return !!f.fimEm || !!f.pausadoEm || f.restante < f.dur; }   /* contando ou pausada (mesmo pausada no primeiro segundo) */
 function noteIdle(){
   var f = state.foco, d = f.dur / 60;
@@ -10056,9 +10108,29 @@ function hideEndAsk(){ $('endAsk').hidden = true; ui.endOpen = false; }
 document.addEventListener('visibilitychange', function(){
   var f = state.foco;
   if(document.hidden){
-    if(f.fimEm && !state.dead){ startPause(); f.away = 1; persist(); setNote('Pausado porque você saiu do app. Quando voltar, continua de onde parou.'); }
-  }else if(f.away && fBusy() && !f.fimEm) showBackAsk();
+    if(f.fimEm && !state.dead){
+      startPause(); f.away = 1;
+      if(IDL.ok && Date.now() - IDL.offAt <= OFF_GAP) f.off = 1;   /* v75: a tela apagou (o aviso dela às vezes chega antes) */
+      persist(); setNote('Pausado porque você saiu do app. Quando voltar, continua de onde parou.');
+    }
+  }else{
+    IDL.offAt = 0;   /* de volta com a tela acesa: um aviso antigo de tela apagada não vale para a próxima saída */
+    if(f.away && fBusy() && !f.fimEm && !offBack()) showBackAsk();
+  }
 });
+/* v75: voltou de tela apagada: o tempo apagado conta, como se ela nunca tivesse parado (e, se a sessão acabou nesse meio-tempo, ela termina inteira) */
+function offBack(){
+  var f = state.foco, p = f.pausadoEm, now = Date.now();
+  if(!f.off || !f.away || !p || f.fimEm || !fBusy() || state.dead) return false;
+  f.off = 0;
+  startPause();   /* volta a andar: some a pausa, o aviso e a pergunta */
+  f.fimEm = p + f.restante * 1000;
+  if(now >= f.fimEm){ finishRound(now); return true; }
+  creditRun(now, false);
+  persist(); renderTimer();
+  setNote('Foco ligado. Ela seguiu andando com a tela apagada.');
+  return true;
+}
 window.addEventListener('pagehide', function(){   /* fechou a aba no meio da sessão: também pausa */
   var f = state.foco;
   if(f.fimEm && !state.dead){ startPause(); f.away = 1; persist(); }
@@ -10179,7 +10251,7 @@ function resumeTimer(){   /* ao abrir a página: retoma a rodada salva ou conclu
   var f = state.foco, now = Date.now();
   if(f.fimEm && now >= f.fimEm){ finishRound(now); return; }
   if(f.fimEm) creditRun(now, false);   /* o que correu com a página fechada */
-  if(f.away && fBusy() && !f.fimEm) setTimeout(showBackAsk, 0);   /* saiu no meio da sessão: ela esperou */
+  if(f.away && fBusy() && !f.fimEm && !offBack()) setTimeout(showBackAsk, 0);   /* saiu no meio da sessão: ela esperou (v75: se foi a tela apagando, segue andando) */
   setNote(f.fimEm ? 'Foco ligado. Só este bloco, mais nada.' : (fBusy() ? 'Pausado. Ela descansa na rua. Quando voltar, continua de onde parou.' : noteIdle()));
   renderTimer();
 }
@@ -10857,7 +10929,7 @@ document.addEventListener('click', function(e){
       mutate(function(){ if(!state.hlog[qd]) state.hlog[qd] = {}; if(qw){ delete state.hlog[qd][qh.id]; if(!Object.keys(state.hlog[qd]).length) delete state.hlog[qd]; } else state.hlog[qd][qh.id] = 1; }, {undoH:true});
       break;
     }
-    case 'eco-off': ui.focusKey = null; ecoOff(); break;
+    case 'scr-ok': ui.focusKey = null; scrAsk(function(){ if($('tScrBtn').hidden) $('tGo').focus({preventScroll:true}); }); break;   /* v75: tela apagada */
     case 'pz-rec': ui.focusKey = null; pzRecommend(); break;
     case 'pz-go': ui.focusKey = null; pzClose('no'); go('premios'); break;
     case 'pz-later': ui.focusKey = null; pzClose(curKeyOf(state)); break;
@@ -11006,6 +11078,7 @@ document.addEventListener('click', function(e){
     case 'tut-next': ui.focusKey = null; tutGo(1); break;
     case 'tut-back': ui.focusKey = null; tutGo(-1); break;
     case 'tut-skip': ui.focusKey = null; tutEnd(); break;
+    case 'tut-act': ui.focusKey = null; tutAct(); break;   /* v75: já usar a novidade (Permitir agora, Escolher a hora) */
     case 'tut-again':
       ui.focusKey = null;
       if(state.walk || fBusy()){ toast('Termine a sessão de foco para ver o tutorial.'); break; }
@@ -11066,8 +11139,11 @@ document.addEventListener('click', function(e){
       if(!state.dayStart) state.eh = state.vh;
       persist(); renderVh(); b.focus({preventScroll:true});
       break;
-    case 'news-go': ui.focusKey = null; newsSeen(); $('newsAsk').hidden = true; go('novidades'); break;
-    case 'news-no': ui.focusKey = null; newsSeen(); $('newsAsk').hidden = true; $('t-michonne').focus({preventScroll:true}); break;
+    case 'news-tour':   /* v75: Mais → Ver as novidades */
+      ui.focusKey = null;
+      if(state.walk || fBusy()){ toast('Termine a sessão de foco para ver as novidades.'); break; }
+      newsSeen(); tutStart(0, 'news');
+      break;
     case 'look': ui.focusKey = null; setLook(b.getAttribute('data-k'), id || ''); b.focus({preventScroll:true}); break;   /* v59 (P28): aparência */
     case 'mat-chip':   /* v59: matéria da missão; tocar de novo tira */
       ui.focusKey = null;
@@ -11334,7 +11410,7 @@ document.addEventListener('keydown', function(e){
     if(ask && (e.key === 'Escape' || e.key === 'Tab')){   /* v61: com uma pergunta na tela, Tab fica nos botões dela e Esc responde "não" */
       e.preventDefault();
       if(e.key === 'Escape'){
-        var no = $({delAsk:'daNo', pvDelAsk:'pdNo', endAsk:'eaNo', bkAsk:'bkNo', pzAsk:'pzLater', newsAsk:'newsNo'}[ask.id] || '');
+        var no = $({delAsk:'daNo', pvDelAsk:'pdNo', endAsk:'eaNo', bkAsk:'bkNo', pzAsk:'pzLater'}[ask.id] || '');
         if(ask.id === 'party') closeParty(); else if(no) no.click();
         return;
       }
@@ -11527,6 +11603,7 @@ function demoAct(k, id){
 function syncDone(){
   if(ui.synced) return;
   ui.synced = true;
+  idlInit();   /* v75: dá para apagar a tela no foco? */
   var now = Date.now(), last = Math.max(ui.bootT || 0, ui.baseT || 0);   /* o último uso: neste aparelho ou em outro */
   ui.awayMs = last ? Math.max(0, now - last) : 0;
   ui.tutAt = now + (state.tut ? 700 : 0); ui.remAt = now + 3000; ui.talkAt = now + 60000;   /* lembretes logo ao abrir; a primeira fala solta 1 min depois */
