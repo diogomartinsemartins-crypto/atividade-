@@ -510,6 +510,14 @@ body.on-break .room-nav{display:none}
 .party-rw{list-style:none;margin:4px 0;padding:0;display:grid;gap:8px;width:100%}
 .party-rw li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);text-align:left;font-size:14px}
 .party-rw svg{width:30px;height:30px;flex:none;color:var(--coin)}
+@media (max-height:700px){   /* v83: tela baixa: o cartão de fim encolhe um pouco e, se ainda faltar espaço, rola (antes os botões podiam sair da tela) */
+  .party{overflow-y:auto}
+  .party-card{gap:7px;padding:14px 14px 14px;margin:auto 0}
+  .party-card .ma-cat{width:46px;height:46px}
+  .party-rw{gap:6px}
+  .party-rw li{padding:7px 10px;font-size:13.5px}
+  .party-rw svg{width:26px;height:26px}
+}
 .party-card .btn{width:100%}
 /* v75: tela apagada no foco (embaixo do Iniciar) */
 .t-scr{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--surface-2)}
@@ -1719,7 +1727,7 @@ div.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidde
 .t-goalseg{justify-self:start}
 .t-goalseg button[aria-checked="true"]{background:var(--ink);color:var(--bg)}
 .timer[data-st="run"] .t-durrow,.timer[data-st="pause"] .t-durrow{display:none}
-.timer.has-hab .t-durrow{display:none}   /* hábito escolhido: o tempo vem do mínimo e do máximo dele */
+.timer.has-hab .t-durrow,.timer.has-pvg .t-durrow{display:none}   /* hábito escolhido: o tempo vem do mínimo e do máximo dele */
 .ma-cat{width:64px;height:64px;border-radius:50%;background:var(--wall)}
 .t-lbl{font-size:14px;font-weight:700}
 .t-custom{display:flex;gap:6px;align-items:center}
@@ -1766,6 +1774,11 @@ div.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidde
 .pts{font-family:var(--font-mono);font-size:12px;color:var(--primary);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pts b{font-size:1.15rem}
 .row.is-done .pts{color:var(--muted)}
+.row-head .row-title{padding-left:12px}   /* v84: sem o quadradinho, o nome começa na margem */
+.m-act{flex:none;display:flex;align-items:center;gap:10px;margin-left:auto}
+.row-head .m-done{flex:none;min-height:44px;padding:0 12px;font-size:14px;gap:6px;min-width:100px;justify-content:center}
+.row-head .m-done svg{width:15px;height:15px}
+@media (max-width:359px){ .row-head .m-done{min-width:0;padding:0 10px} .row-head .m-done svg{display:none} .m-act{gap:8px} }
 .panel{padding:2px 14px 16px 52px;display:grid;gap:12px}
 .sub{margin:0;color:var(--muted)}
 .step{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);justify-items:start}
@@ -1794,6 +1807,7 @@ form [aria-invalid="true"]{border-color:var(--bad)!important;box-shadow:0 0 0 1p
 .add .f-c{display:grid;gap:4px;min-width:0;grid-column:1/-1}
 .f-hint{margin:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
 .m2h{margin:-4px 0 0;font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}   /* v78: o que repete vira hábito */
+.m2h + .m2h{margin-top:-8px}   /* v84: os dois atalhos (hábito e prova) ficam juntos; os botões de 44px encostam sem se sobrepor */
 .m2h-b{min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--primary);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .add .f-c select{width:100%}
 .padd .f-err{flex:1 1 100%}
@@ -3298,7 +3312,7 @@ svg .bar{background:none}
         <li><a class="more-link" href="#planejamento"><b>Planejamento</b><span>A semana, o mês e o tempo por atividade</span></a></li>
         <li><a class="more-link" href="#premios"><b>Meus prêmios</b><span>Cadastrar e editar os prêmios das roletas</span></a></li>
         <li><a class="more-link" href="#lembretes"><b>Lembretes</b><span>Do que a Michonne avisa: provas, entregas, missões e hábitos</span></a></li>
-        <li><a class="more-link" href="#aparencia"><b>Aparência</b><span>Tamanho da letra, contraste e animações</span></a></li>
+        <li><a class="more-link" href="#aparencia"><b>Aparência</b><span>Tamanho da letra, contraste, animações e sons</span></a></li>
         <li><a class="more-link" href="#ajuda"><b>Como funciona</b><span>Respostas curtas, separadas por assunto</span></a></li>
       </ul>
       <button type="button" class="btn more-btn" data-act="news-tour">Ver as novidades</button>
@@ -5590,6 +5604,7 @@ svg .bar{background:none}
             <p class="pv-hint">Ao chegar na meta, a Michonne comemora e o relógio continua: siga focando se quiser.</p>
             </div>
           </div>
+          <p class="pv-hint" id="tPvG" hidden></p><!-- v83 (U2): com prova, a meta vem do dia dela -->
         </div>
         <!-- durante o foco: o que está focando, o relógio e a barra -->
         <div class="t-run">
@@ -5665,6 +5680,7 @@ svg .bar{background:none}
           <label class="f-l f-w" for="newTitle">Nome da missão <span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="newTitle" maxlength="70" placeholder="Ex.: arrumar a mesa, ler 10 páginas" required>
           <p class="f-w m2h">Repete todo dia? <button type="button" class="m2h-b" data-act="m2h">Criar como hábito</button></p>
+          <p class="f-w m2h">É prova ou trabalho com data? <button type="button" class="m2h-b" data-act="m2p">Cadastrar em Provas</button></p><!-- v84 (U5) -->
           <div class="f-c"><label class="f-l" for="newLevel">Importância</label>
           <select id="newLevel" data-hint="lv" aria-describedby="newLevelH"></select>
           <p class="f-hint" id="newLevelH"></p></div>
@@ -5700,6 +5716,12 @@ svg .bar{background:none}
           <button type="button" role="radio" data-act="look" data-k="mv" data-id="low" aria-checked="false">Reduzidas</button>
         </div>
         <p class="f-hint">Reduzidas: sem fogos, sem deslizar a tela e quase sem movimento.</p></div>
+      <div class="rem-row"><p class="pf-l" id="lkSnd">Sons</p><!-- v82 -->
+        <div class="rem-seg" role="radiogroup" aria-labelledby="lkSnd">
+          <button type="button" role="radio" data-act="look" data-k="snd" data-id="1" aria-checked="true">Ligados</button>
+          <button type="button" role="radio" data-act="look" data-k="snd" data-id="0" aria-checked="false">Desligados</button>
+        </div>
+        <p class="f-hint">Tocam quando você conclui algo, cuida dela, abre um baú ou compra. Durante o foco, ficam em silêncio.</p></div>
     </section>
 
     <!-- v73: a que horas o dia termina -->
@@ -6561,6 +6583,7 @@ function normalize(x){
     f.goalOn = F0.goalOn ? 1 : 0;
     f.goal = f.livre ? Math.max(0, Math.min(FOCO_MAX, Math.round(num(F0.goal, 0)))) : 0;
     f.goalHit = f.goal && F0.goalHit ? 1 : 0;
+    f.gk = f.goal && f.prova && (F0.gk === 'min' || F0.gk === 'max') ? F0.gk : '';   /* v83 (U2): a meta veio do dia da prova (mínimo ou máximo de hoje) */
     var pd = Math.round(num(F0.pdur, 0) / 60);
     f.pdur = pd >= FOCO_MIN && pd <= FOCO_MAX ? pd * 60 : 0;
     s.foco = f;
@@ -6959,10 +6982,10 @@ function fmtHMS(ms){
 }
 /* v59 (P28): aparência (tamanho da letra, contraste e animações). Vale só neste aparelho, por isso fica fora do jogo salvo */
 var sysLow = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
-var reduce = false, LOOK_KEY = LS_KEY + '-look', look = {fs:0, ct:0, mv:'on'};   /* v72: animações ligadas por padrão, mesmo com elas desligadas no sistema (decisão do Diogo); 'sys' segue o sistema, 'low' reduz */
+var reduce = false, LOOK_KEY = LS_KEY + '-look', look = {fs:0, ct:0, mv:'on', snd:1};   /* v72: animações ligadas por padrão, mesmo com elas desligadas no sistema (decisão do Diogo); 'sys' segue o sistema, 'low' reduz */
 try{
   var lk0 = JSON.parse(localStorage.getItem(LOOK_KEY) || '{}') || {};
-  look.fs = Math.max(0, Math.min(2, Math.round(+lk0.fs) || 0)); look.ct = lk0.ct ? 1 : 0; look.mv = lk0.mv === 'low' || lk0.mv === 'sys' ? lk0.mv : 'on';   /* o '' antigo era só o padrão, não uma escolha: vira 'on' */
+  look.fs = Math.max(0, Math.min(2, Math.round(+lk0.fs) || 0)); look.ct = lk0.ct ? 1 : 0; look.mv = lk0.mv === 'low' || lk0.mv === 'sys' ? lk0.mv : 'on'; look.snd = lk0.snd === 0 ? 0 : 1;   /* v82: sons ligados por padrão; o '' antigo era só o padrão, não uma escolha: vira 'on' */
 }catch(e){}
 function applyLook(){
   var r = document.documentElement;
@@ -6978,6 +7001,7 @@ function setLook(k, v){
   look[k] = k === 'mv' ? v : +v;
   try{ localStorage.setItem(LOOK_KEY, JSON.stringify(look)); }catch(e){}
   applyLook(); renderLook(); placePeek(); renderLoot(calc());
+  if(k === 'snd' && look.snd) sfx('ok');   /* ligou: toca um para você ouvir */
 }
 function setSay(text){ $('say').textContent = text; showTalk(); }
 /* balão de fala: aparece, fica alguns segundos (mais tempo se o texto for longo) e some */
@@ -7491,6 +7515,7 @@ function bugTap(){   /* tocou no bichinho: +20 moedas (voam de onde você tocou)
   ui.bugBye = {k:B.k, t:now + 700};
   state.moedas = Math.min(999999, state.moedas + BUG_COINS);
   persist();
+  sfx('coin');   /* v82 */
   flyGain(0, BUG_COINS);
   BUG.sig = ''; renderBug();
   setTimeout(function(){ ui.bugBye = null; BUG.sig = ''; renderBug(); }, 720);
@@ -7577,7 +7602,46 @@ function floatNum(txt){
   f.appendChild(e);
   setTimeout(function(){ if(e.parentNode) e.parentNode.removeChild(e); }, 1200);
 }
+/* v82: efeitos sonoros (recomendação do teste com usuários). Feitos na hora (sem arquivo), baixinhos, só fora da sessão de foco; Aparência → Sons desliga tudo */
+var SND = {ctx:null, n:0, last:''};
+var SFX = {   /* [frequência, começo (s), duração (s), forma, volume] */
+  ok:[[784, 0, .12], [1047, .09, .24]],                                   /* missão ou hábito feito */
+  big:[[659, 0, .1], [784, .08, .1], [1047, .16, .12], [1319, .26, .34]], /* meta do dia, baú ou cuidado liberado */
+  down:[[523, 0, .1], [392, .09, .2]],                                     /* desfez */
+  coin:[[988, 0, .07, 'square', .05], [1319, .06, .26, 'square', .05]],    /* moedas */
+  buy:[[1319, 0, .06, 'square', .05], [988, .06, .06, 'square', .05], [1568, .12, .26, 'square', .05]],
+  eat:[[330, 0, .07, 'triangle', .22], [294, .12, .07, 'triangle', .22], [330, .24, .09, 'triangle', .22]],
+  care:[[523, 0, .12, 'triangle'], [659, .1, .12, 'triangle'], [784, .2, .26, 'triangle']],
+  chest:[[523, 0, .09], [659, .08, .09], [784, .16, .09], [1047, .24, .4]]
+};
+function sndCtx(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!SND.ctx){ try{ SND.ctx = new AC(); }catch(e){ return null; } }
+  if(SND.ctx.state === 'suspended' && SND.ctx.resume){ try{ SND.ctx.resume(); }catch(e){} }
+  return SND.ctx;
+}
+function sfx(k, any){   /* any: toca mesmo com sessão (só o fim da sessão usa) */
+  var notes = SFX[k];
+  if(!notes || !look.snd || document.hidden || (!any && (state.walk || fBusy()))) return;
+  SND.n++; SND.last = k;
+  try{
+    var c = sndCtx();
+    if(!c) return;
+    var t = c.currentTime + .02;
+    notes.forEach(function(x){
+      var o = c.createOscillator(), g = c.createGain(), a = t + x[1], v = x[4] || .16;
+      o.type = x[3] || 'sine'; o.frequency.value = x[0];
+      g.gain.setValueAtTime(0.0001, a);
+      g.gain.exponentialRampToValueAtTime(v, a + .015);
+      g.gain.exponentialRampToValueAtTime(0.0001, a + x[2]);
+      o.connect(g); g.connect(c.destination);
+      o.start(a); o.stop(a + x[2] + .03);
+    });
+  }catch(e){}
+}
 function beep(){
+  if(!look.snd) return;   /* v82: Sons desligados também calam o aviso do fim da sessão */
   try{
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return;
@@ -8174,7 +8238,7 @@ function panelHTML(m){
       h += '</div>';
     }
     /* v58 (P18): um só Concluir, o quadradinho (antes havia também um botão aqui) */
-    h += '<p class="hint">' + (first ? 'Agora é terminar: marque o quadradinho e ganhe +' + (p - f) + '.' : 'Para concluir, marque o quadradinho: +' + p + '.') + '</p>';
+    h += '<p class="hint">' + (first ? 'Agora é terminar: toque em Concluir e ganhe +' + (p - f) + '.' : 'Terminou? Toque em Concluir: +' + p + '.') + '</p>';
   }
   h += ui.confirmDel === m.id
     ? '<div class="actions"><span class="hint">Apagar esta missão?</span><button type="button" class="btn danger small" data-act="del-yes" data-id="' + m.id + '">Apagar</button><button type="button" class="btn small" data-act="del-no" data-id="' + m.id + '" data-fk="delno:' + m.id + '">Cancelar</button></div>'
@@ -8186,12 +8250,13 @@ function panelHTML(m){
 function rowHTML(m){
   var open = ui.openId === m.id, p = pts(m);
   var cls = 'row' + (m.done ? ' is-done' : (m.first ? ' is-started' : '')) + (open ? ' is-open' : '');
+  /* v84 (U4, teste com usuários: hesitou diante do quadradinho sem texto): o Concluir vira um botão escrito, na ponta direita, como o "Fiz hoje" do hábito */
+  var doneB = '<button type="button" class="btn small m-done' + (m.done ? '' : ' primary') + '" data-act="done" data-id="' + m.id + '" data-fk="done:' + m.id + '" aria-pressed="' + m.done + '" aria-label="' + (m.done ? 'Feita: ' + esc(m.t) + '. Tocar desfaz' : 'Concluir: ' + esc(m.t)) + '">' +
+    (m.done ? '<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check"/></svg>Feita' : 'Concluir') + '</button>';
   var h = '<li class="' + cls + '"><div class="row-head">' +
-    '<button type="button" class="check" data-act="done" data-id="' + m.id + '" data-fk="done:' + m.id + '" aria-pressed="' + m.done + '" aria-label="Concluir: ' + esc(m.t) + '">' +
-    '<span class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check"/></svg></span></button>' +
     '<button type="button" class="row-title" data-act="open" data-id="' + m.id + '" data-fk="open:' + m.id + '" aria-expanded="' + open + '"' + (open ? ' aria-controls="p-' + m.id + '"' : '') + '>' +
     '<span class="t">' + esc(m.t) + '</span>' + (misPv(m) ? '<span class="chip mat">' + esc(m.mat) + '</span>' : '') + '<span class="chip">' + LV[m.lv].n + '</span>' + (m.due ? '<span class="chip due">' + esc(m.due) + '</span>' : '') + '</button>' +
-    '<span class="pts"><b>' + p + '</b> pts</span></div>';
+    '<span class="m-act"><span class="pts"><b>' + p + '</b> pts</span>' + doneB + '</span></div>';
   if(open) h += panelHTML(m);
   return h + '</li>';
 }
@@ -9238,6 +9303,7 @@ function buyItem(id){
   persist();
   renderAll();
   toast('Comprou: ' + it.n + ' · −' + fmtCoins(price), UNDO_ACT);
+  sfx('buy');   /* v82 */
   setSay(pick(['O Yuki embrulha a peça com cuidado.', 'Prrr. A Michonne adorou a compra.']));
   if(id === 'caixa' && state.talk.one.indexOf('caixa') < 0) ui.talkAt = Date.now() + 60000;   /* v77: um minutinho depois ela conta no sino que ganhou a caixa */
 }
@@ -9278,7 +9344,18 @@ function pvSesTxt(p){ var m = pvMinOf(p); return p.mh ? fmtMin(m) + ' de ' + fmt
 function pvLast(p){ return p.k === 'entrega' ? p.d : addDays(p.d, -1); }   /* prova: até a véspera; entrega: até o dia */
 function pvDayIn(p, k){ return p.dm > 0 && !!p.s0 && k >= p.s0 && k <= pvLast(p); }   /* é um dia de estudo dela */
 function pvDayOn(p, k){ return !p.done && pvDayIn(p, k); }
-function pvNoDay(p, k){ return !(p.dm > 0) && k >= dkey(p.c) && k <= pvLast(p); }   /* v81e: sem tempo por dia, os dias em que o Focar dela dá pontos */
+function pvNoDay(p, k){ return !(p.dm > 0) && k >= dkey(p.c) && k <= pvLast(p); }
+/* v83 (U2, teste com usuários: confundiu a meta da prova com o tempo da sessão): a sessão da prova mira o que falta para o mínimo de hoje; feito o mínimo, o máximo.
+   m = minutos desta sessão; a e b = mínimo e máximo do dia (somando todas as sessões); nm = o que já foi feito hoje */
+function pvGoalOf(p){
+  if(!p || p.done) return null;
+  var k = curKeyOf(state), a, b;
+  if(p.dm > 0){ if(!pvDayIn(p, k)) return null; a = p.dm; b = Math.max(p.dm, p.dx || 0); }
+  else if(pvNoDay(p, k)){ a = PV_N0; b = PV_N1; }
+  else return null;
+  var nm = pvDayMin(p, k);
+  return nm < a ? {m:a - nm, k:'min', a:a, b:b, nm:nm} : nm < b ? {m:b - nm, k:'max', a:a, b:b, nm:nm} : null;
+}   /* v81e: sem tempo por dia, os dias em que o Focar dela dá pontos */
 function pvDayMin(p, k){ return minOf((p.ds && p.ds[k]) || 0); }
 function pvDayPts(p, m){ if(m < p.dm) return 0; var r = p.dx > p.dm ? Math.min(1, (m - p.dm) / (p.dx - p.dm)) : 1; return Math.round(PV_P0 + (PV_P1 - PV_P0) * r); }
 function pvTodayTxt(p){   /* no Focar: com estudo por dia, o de hoje; sem, o total */
@@ -9853,7 +9930,7 @@ function bkApply(){
   state.bk = P.at;
   f = state.foco;   /* sessão que estava aberta na cópia: ela volta para casa (o tempo já contado fica) */
   if(f.livre){ f.dur = f.pdur || 25 * 60; f.livre = 0; f.pdur = 0; }
-  f.goal = 0; f.goalHit = 0; f.fimEm = 0; f.pausadoEm = 0; f.restante = f.dur; f.cred = 0; f.askMin = 0; f.asking = 0; f.away = 0;
+  f.goal = 0; f.goalHit = 0; f.gk = ''; f.fimEm = 0; f.pausadoEm = 0; f.restante = f.dur; f.cred = 0; f.askMin = 0; f.asking = 0; f.away = 0;
   state.walk = null;
   if(state.began && !state.dead){   /* ela volta como estava na cópia: o tempo em que a cópia ficou guardada não conta */
     var cf = curFome(P.at), ca = curAle(P.at);
@@ -10281,6 +10358,14 @@ function renderTimer(){
   $('tDurBox').hidden = !f.goalOn;
   go.disabled = !busy && !!sh && srem <= 0;
   $('timerBox').classList.toggle('has-hab', !!sh);
+  /* v83 (U2): prova escolhida: a meta desta sessão vem do dia dela (e a tela explica que o dia soma as sessões) */
+  var tpv = !busy && !sh && f.prova && pvById(f.prova), tpg = tpv && pvGoalOf(tpv);
+  $('timerBox').classList.toggle('has-pvg', !!tpg);
+  var tpgT = tpg ? tpv.mat + ': esta sessão vai até o ' + (tpg.k === 'min' ? 'mínimo' : 'máximo') + ' de hoje (' + fmtMin(tpg.m) + '). O dia da prova soma todas as sessões: ' +
+    (tpg.nm ? fmtMin(tpg.nm) + ' feitos de ' : '') + fmtMin(tpg.a) + ' a ' + fmtMin(tpg.b) + '. O relógio segue depois da meta.' : '';
+  if($('tPvG').textContent !== tpgT) $('tPvG').textContent = tpgT;
+  $('tPvG').hidden = !tpg;
+  if(tpg && !run && !busy) setText('tGo', 'Iniciar · ' + (tpg.k === 'min' ? 'mínimo' : 'até') + ' ' + fmtMin(tpg.m));
   $('timerBox').classList.toggle('is-livre', lv);
   go.classList.toggle('primary', !run);
   $('timerBox').setAttribute('data-st', run ? 'run' : (busy ? 'pause' : 'idle'));
@@ -10311,7 +10396,7 @@ function renderTimer(){
     }).join('');
   }
   var hh = f.habito && hById(f.habito), hp = f.prova && pvById(f.prova);
-  setText('tDoing', (run ? 'Focando em ' : 'Pausado em ') + (hh ? hh.n : hp ? pvName(hp) : 'atividade livre') + (busy && f.goal ? ' · meta ' + fmtDurPick(f.goal) + (f.goalHit ? ' ✓' : '') : ''));
+  setText('tDoing', (run ? 'Focando em ' : 'Pausado em ') + (hh ? hh.n : hp ? pvName(hp) : 'atividade livre') + (busy && f.goal ? (f.gk ? ' · ' + (f.gk === 'min' ? 'mínimo' : 'máximo') + ' de hoje aos ' : ' · meta ') + fmtDurPick(f.goal) + (f.goalHit ? ' ✓' : '') : ''));
   var fs = state.fsec[k] || 0;
   setText('tStats', 'Hoje: ' + state.rounds + (state.rounds === 1 ? ' sessão' : ' sessões') + ' · ' + fmtMin(minOf(fs)) + ' de foco · ' + fPtsOf(state, k) + ' de ' + FOCO_PTS_MAX + ' pontos');
   /* viagem numa linha só: onde ela está, quanto falta e o mapa */
@@ -10459,7 +10544,7 @@ function endWalk(now, why, walking){   /* walking: ela estava andando (não paus
   var w = state.walk, f = state.foco, cc = calc(), sh = f.habito && hById(f.habito);
   var maxed = why === 'fim' && sh && hMin(state, sh, curKeyOf(state)) >= sh.ideal;   /* sessão de hábito que chegou no máximo do dia */
   if(f.livre){ f.dur = f.pdur || 25 * 60; f.livre = 0; f.pdur = 0; }
-  f.goal = 0; f.goalHit = 0; hideGoal();   /* o seletor volta ao tempo que estava escolhido */
+  f.goal = 0; f.goalHit = 0; f.gk = ''; hideGoal();   /* o seletor volta ao tempo que estava escolhido */
   f.fimEm = 0; f.pausadoEm = 0; f.restante = f.dur; f.cred = 0; f.askMin = 0; f.asking = 0; f.away = 0;
   hideMinAsk(); hideBackAsk(); hideEndAsk();
   state.walk = null;
@@ -10517,6 +10602,7 @@ function showDone(fp){
     '<li>' + paw + '<span><b>' + jrPctTxt(L.jm) + '</b> da volta ao mundo' + (L.joy > 0 ? ' e <b>+' + L.joy + '%</b> de alegria' : '') + '</span></li>' +
     '<li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-coin"/></svg><span>' + (L.mc ? '<b>+' + fmtCoins(L.mc) + '</b> para a loja do Yuki' : '<b>Faltam ' + fmtSecs(F_COIN_SEC - dsec % F_COIN_SEC) + '</b> para +' + F_COINS + ' moedas') + '</span></li>';
   if(L.lv) rw = '<li class="rw-lv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><span><b>Nível ' + L.lv + '!</b> ' + (function(k){ return k ? (k === 1 ? '1 peça nova' : k + ' peças novas') + ' na loja do Yuki' : 'Mais uma parada da viagem'; })(ITEMS.filter(function(it){ return !it.ex && !owned(it.id) && itemLv(it) === L.lv; }).length) + '</span></li>' + rw;   /* v68 */
+  rw += doneNextHTML();   /* v83 (U1): o que vem a seguir: o próximo cuidado e o próximo baú */
   if(fp) rw += '<li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-missions"/></svg><span><b>' + esc(pvName(fp)) + '</b>: ' + pvSesTxt(fp) + (fp.mh ? ' estudados' : '') + (pvMetaOk(fp) ? '. Meta de estudo cumprida!' : '') + (pvDayOn(fp, curKeyOf(state)) ? '. Hoje: ' + pvTodayTxt(fp).replace(/^hoje:? /, '') : '') + '</span></li>';
   $('dbRw').innerHTML = rw;
   $('doneBox').hidden = false;
@@ -10526,10 +10612,34 @@ function showDone(fp){
   fireworks(1);
   $('dbBreak').focus({preventScroll:true});
 }
+/* v83 (U1, teste com usuários: "em baús, é? cadê?"): no fim da sessão, quanto falta para o próximo cuidado e para o próximo baú */
+function doneNextHTML(){
+  if(state.dead) return '';
+  var now = Date.now(), cc = calc(), h = '', on = [], lock = null;
+  CARE.forEach(function(c){
+    var i = careInfo(c.k, now, cc);
+    if(i.on) on.push(c.n.toLowerCase());
+    else if(i.falta > 0 && (!lock || i.falta < lock.f)) lock = {f:i.falta, n:c.n.toLowerCase()};
+  });
+  var chs = chestList(cc.total), rd = chs.filter(function(c){ return chestState(c, cc.earned) === 'ready'; }), nx = chs.filter(function(c){ return chestState(c, cc.earned) === 'locked'; })[0];
+  var ch = rd.length ? '<b>' + (rd.length > 1 ? rd.length + ' baús prontos' : 'Baú ' + TIERS[rd[0].tier] + ' pronto') + '</b>: abra em Baús.'
+    : nx ? (function(nf){ return '<b>' + (nf === 1 ? 'Falta 1 ponto' : 'Faltam ' + nf + ' pontos') + '</b> para o baú ' + TIERS[nx.tier] + '.'; })(nx.at - cc.earned) : '';
+  var ca = on.length ? 'Já dá para <b>' + joinE(on) + '</b>.' : lock ? (lock.f === 1 ? 'Falta 1 ponto' : 'Faltam ' + lock.f + ' pontos') + ' para <b>' + lock.n + '</b>.' : '';
+  if(!ch && !ca) return '';
+  var ic = (rd[0] || nx) ? '<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ch' + (rd[0] || nx).tier + '"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>';
+  return '<li class="rw-next">' + ic + '<span>' + [ch, ca].filter(Boolean).join(' ') + '</span></li>';
+}
 function hideDone(){ $('doneBox').hidden = true; ui.doneOpen = false; var g = ui.doneGain; ui.doneGain = null; if(g) freeGain(g[0], g[1]); }
 function showGoal(){
-  var f = state.foco, hp = f.prova && pvById(f.prova);
-  setText('gbText', 'Você focou ' + fmtDurPick(f.goal) + (hp ? ' em ' + hp.mat : '') + ', como combinou. O relógio continua correndo: siga focando se quiser ou encerre aqui.');
+  var f = state.foco, hp = f.prova && pvById(f.prova), pa = hp && hp.dm > 0 ? hp.dm : PV_N0, pb = hp && hp.dm > 0 ? Math.max(hp.dm, hp.dx || 0) : PV_N1;
+  if(hp && f.gk){   /* v83 (U2): a meta veio do dia da prova; diz que o dia soma todas as sessões */
+    setText('gbTitle', f.gk === 'min' ? 'Mínimo de hoje feito!' : 'Máximo de hoje feito!');
+    setText('gbText', hp.mat + ': ' + fmtMin(f.gk === 'min' ? pa : pb) + ' hoje, somando todas as sessões do dia. ' +
+      (f.gk === 'min' && pb > pa ? 'Já valeu ' + PV_P0 + ' pontos; com ' + fmtMin(pb) + ', vale ' + PV_P1 + '. Siga focando ou encerre aqui.' : 'Os ' + PV_P1 + ' pontos de hoje estão garantidos. Pode encerrar.'));
+  }else{
+    setText('gbTitle', 'Parabéns! Meta cumprida!');
+    setText('gbText', 'Você focou ' + fmtDurPick(f.goal) + (hp ? ' em ' + hp.mat : '') + ', como combinou. O relógio continua correndo: siga focando se quiser ou encerre aqui.');
+  }
   $('goalBox').hidden = false;
   ui.goalOpen = true;
   beep();
@@ -10632,8 +10742,12 @@ function tick(){
   creditRun(now, false);
   if(f.livre && f.goal && !f.goalHit && fElapsed(now) >= f.goal * 60){   /* chegou na meta: comemora, o relógio segue */
     f.goalHit = 1;
-    persist();
     showGoal();
+    if(f.gk === 'min'){   /* v83 (U2): chegou no mínimo de hoje: a próxima meta é o máximo */
+      var tg = pvGoalOf(pvById(f.prova));
+      if(tg && tg.k === 'max'){ f.goal = Math.round(fElapsed(now) / 60) + tg.m; f.gk = 'max'; f.goalHit = 0; }
+    }
+    persist();
   }
   renderTimer();
 }
@@ -10658,7 +10772,9 @@ function startPause(){
       }else{
         f.askMin = 0;
         /* Livre e prova: o relógio conta para cima e você encerra quando quiser; a meta (se tiver) só comemora, não para */
-        f.goal = f.goalOn ? Math.round(f.dur / 60) : 0; f.goalHit = 0;
+        f.goal = f.goalOn ? Math.round(f.dur / 60) : 0; f.goalHit = 0; f.gk = '';
+        var spg = f.prova && pvGoalOf(pvById(f.prova));   /* v83 (U2): com prova, a meta é o que falta para o mínimo (ou o máximo) de hoje */
+        if(spg){ f.goal = spg.m; f.gk = spg.k; }
         f.livre = 1; f.pdur = f.dur; f.dur = LIVRE_MAX * 60; f.restante = f.dur;
       }
     }
@@ -10943,6 +11059,7 @@ function buyFood(id){
   persist();
   renderAll();
   toast('Comprou: ' + (f ? f.n : 'saco de ração (+1 semana)') + ' · −' + fmtCoins(price), UNDO_ACT);
+  sfx('buy');   /* v82 */
   setSay(f ? pick(['O Yuki embrulha com cuidado. Cheirinho bom!', 'A Michonne já está de olho na sacola.']) : 'O Yuki entrega o saco de ração. Ufa, comida para a semana!');
 }
 function openShop(roof){   /* roof: só vai ao telhado (botão Loja da cozinha e dos brinquedos); sem ele, já abre a loja */
@@ -10984,6 +11101,7 @@ function doCare(k, toyId){   /* toyId: brinquedo escolhido no baú; na comida, o
   }
   setUndo({kind:'c', k:k, snap:snap});
   persist();
+  sfx(k === 'feed' ? 'eat' : 'care');   /* v82 */
   renderPet(now);
   setSay(line);
   toast(msg, UNDO_ACT);
@@ -11037,6 +11155,7 @@ function mutate(fn, o){
   var cares = CARE.filter(function(c){ return (state.unl[c.k] || 0) > (ub[c.k] || 0); }), chest = newReady ? newReady > 1 ? 'Baús' : 'Baú' : '';
   var meta = state.dayStart && !state.dayEnded && a.total > 0 && b.ratio < OK_RATIO && a.ratio >= OK_RATIO;
   var hi = meta ? 'Meta do dia batida' : chest && cares.length ? chest + ' e cuidados liberados' : chest ? chest + (newReady > 1 ? ' liberados' : ' liberado') : cares.length > 1 ? 'Cuidados liberados' : cares.length ? cares[0].n + ' liberado' : '';
+  sfx(d > 0 ? (hi ? 'big' : 'ok') : d < 0 ? 'down' : state.moedas > mo0 ? 'coin' : '');   /* v82 */
   if(hi) parts.push(hi);
   else if(o.coins) parts.push((o.coins > 0 ? '+' : '−') + fmtCoins(Math.abs(o.coins)));
   if(o.label) parts.unshift(o.label);
@@ -11201,6 +11320,7 @@ function spin(){
     if(!$('modal').hidden) $('mResult').scrollIntoView({block:'nearest', behavior: reduce ? 'auto' : 'smooth'});
     if($('modal').hidden) toast(coins ? 'Uau! +' + fmtCoins(coins) : 'Uau! Você desbloqueou: ' + s.text);
     fireworks(s.tier);
+    sfx(coins ? 'coin' : 'chest');   /* v82 */
     if(!state.dead && !state.walk) setSay(coins ? 'Ela empurra as moedas com a patinha. Plim!' : s.tier === 2 ? 'Miau! Esse foi dos bons.' : 'Ela cheira o baú, curiosa.');
   }
   if(reduce){
@@ -11679,6 +11799,18 @@ document.addEventListener('click', function(e){
       $('nhWk').innerHTML = wkFields('nh', 7, WD_SUG[7]);
       if(m2t) m2f.querySelector('[data-act="hk"][data-id="x"]').focus({preventScroll:true});   /* nome já escrito: não abre o teclado */
       break;
+    case 'm2p':   /* v84 (U5, teste com usuários: foi em Missões para cadastrar a prova): leva o nome para Provas; "prova de cálculo" vira a matéria Cálculo */
+      ui.focusKey = null;
+      var m2pt = $('newTitle').value.trim().replace(/\s+/g, ' ').slice(0, 60);
+      var m2pe = /^(trabalho|entrega|lista|relat[óo]rio|projeto|semin[áa]rio|resenha)\b/i.test(m2pt);
+      var m2pm = m2pt.replace(/^(prova|teste|avalia[çc][ãa]o|exame|trabalho|entrega|lista|relat[óo]rio|projeto|semin[áa]rio|resenha)\b\s*(de|da|do|das|dos)?\s*/i, '').slice(0, 40);
+      $('newTitle').value = '';
+      showNewForm('m', false);
+      go('provas');
+      pvShowForm(true);
+      if(m2pe) pvFormKind('entrega');
+      if(m2pm){ $('pfMat').value = m2pm.charAt(0).toUpperCase() + m2pm.slice(1); $('pfDate').focus({preventScroll:true}); }
+      break;
     case 'wk-day':   /* dia da semana do hábito (no formulário): liga ou desliga, e a quantidade acompanha */
       ui.focusKey = null;
       $(id + 'A').checked = false;
@@ -12026,7 +12158,9 @@ function renderDemo(){
   var h = '<h3>Modo teste <span class="demo-tag">TESTE</span></h3>' +
     '<p>' + (demoZero() ? 'Começando do zero, como para quem abre o app pela primeira vez.' : 'Tudo desbloqueado: roupas, loja, cuidados e mapa.') + ' Esta cópia salva à parte: nada daqui mexe no app de verdade.</p>' +
     /* o que é novo na versão fica no alto, para achar sem rolar */
-    '<h4>Novo nesta versão</h4><div class="demo-row">' + b('pvdia', '', 'Prova com estudo por dia') + b('bug', 'lag', 'Fala da lagartixa') + b('bug', 'mosca', 'Fala da mosca') + '</div>' +
+    '<h4>Novo nesta versão: sons</h4><div class="demo-row">' + b('snd', 'ok', 'Missão feita') + b('snd', 'big', 'Meta ou baú liberado') + b('snd', 'down', 'Desfazer') + b('snd', 'coin', 'Moedas') + b('snd', 'buy', 'Compra') + b('snd', 'eat', 'Comer') + b('snd', 'care', 'Carinho') + b('snd', 'chest', 'Prêmio do baú') + '</div>' +
+    '<p>Liga e desliga em Mais → Aparência → Sons.</p>' +
+    '<h4>Da versão anterior</h4><div class="demo-row">' + b('pvdia', '', 'Prova com estudo por dia') + b('bug', 'lag', 'Fala da lagartixa') + b('bug', 'mosca', 'Fala da mosca') + '</div>' +
     '<p>A prova vem com 3 dias de estudo para trás. Nas falas, depois de tocar, abra o sino e toque em Traduzir.</p>' +
     '<h4>Desbloquear</h4><div class="demo-row">' + (demoZero() ? b('loja', '', 'Abrir loja e guarda-roupa') + b('lv', '', 'Subir 1 nível') + b('coin', 500, '+500 moedas') + b('reset', 'all', 'Voltar a tudo desbloqueado') + b('reset', '', 'Recomeçar do zero') : b('reset', '', 'Começar do zero') + b('coin', 500, '+500 moedas')) + '</div>' +
     '<h4>Ver as cidades (ela sai passeando; o nível vai junto)</h4><div class="demo-row">';
@@ -12113,6 +12247,11 @@ function demoAct(k, id){
   /* novidades: tutorial, nuvens de tristeza, lembretes e falas da Michonne */
   if(k === 'tut'){ if(state.walk || fBusy()){ toast('Termine a sessão de foco antes.'); return; } tutStart(0); return; }
   if(k === 'sky'){ state.ale = +id; state.aleAt = now; persist(); renderAll(); go('michonne'); toast('Alegria em ' + id + '%: ' + (+id < 15 ? 'nuvens com chuva.' : 'só as nuvens.')); return; }
+  if(k === 'snd'){   /* v82: ouvir cada som (com Sons desligados, avisa) */
+    if(!look.snd){ toast('Os sons estão desligados. Ligue em Mais → Aparência.'); return; }
+    if(state.walk || fBusy()){ toast('Durante o foco os sons ficam em silêncio.'); return; }
+    sfx(id); return;
+  }
   if(k === 'pvdia'){   /* v81: prova daqui a 4 dias, com estudo por dia desde 3 dias atrás (2 cumpridos, 1 não) e 15 min hoje */
     var tk0 = curKeyOf(state), ds0 = {}, pid = 'pd' + now.toString(36);
     ds0[addDays(tk0, -3)] = 40 * 60; ds0[addDays(tk0, -2)] = 10 * 60; ds0[addDays(tk0, -1)] = 60 * 60; ds0[tk0] = 15 * 60;
