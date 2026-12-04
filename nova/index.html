@@ -28,6 +28,7 @@
   --i-teal:#2FA394; --i-teal-d:#1F7A6E; --i-gold:#F2B91A; --i-gold-d:#B98200; --i-orange:#F08A3C;
   --i-green:#4F9E6E; --i-green-d:#33764F; --i-clay:#C8683D; --i-clay-d:#9C4A28;
   --i-cream:#F7EEDA; --i-grey:#A59EBA; --i-grey-d:#6D6586; --i-brown:#8B5B3B; --i-brown-d:#6A4228; --i-dark:#241A3F;
+  --gecko:#C9D39A; --gecko-2:#8FA05C; --fly:#5A5566; --fly-eye:#C8603F; --fly-wing:#DCE7F7;   /* v77: lagartixa na parede e mosca pela casa (vêm das falas dela) */
   --font-display:"Fredoka","Trebuchet MS","Arial Rounded MT Bold",sans-serif;
   --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -1278,6 +1279,31 @@ body.on-break .room-nav{display:none}
 .scene[data-fx="lie"] .cat{transform:scale(1.1,.74)}
 .scene[data-fx="lie"] .e-base{display:none}
 .scene[data-fx="lie"] .e-closed{display:inline}
+/* v77: bichinhos das falas dela. Só aparecem depois que a pessoa traduz a mensagem (vistos coloridos).
+   Lagartixa: num cômodo diferente do que você estava, num pedaço livre da parede; a Michonne fica olhando para ela.
+   Mosca: zanza pela casa (quarto, cozinha e brinquedos), pousa e voa de novo; os olhos dela vão atrás.
+   Tocar no bichinho: +20 moedas e ele some. O lugar é calculado no JS (bugBox), para nunca ficar embaixo dela, das peças da parede ou do título */
+.bug{display:none}
+.scene[data-bug="lag"] .bug-lag,.scene[data-bug="mosca"] .bug-fly{display:inline}
+.scene .bug.gone{display:none}   /* sem parede livre (tela baixa, celular deitado): o bichinho espera fora da vista */
+.bug-hit{fill:transparent;pointer-events:all}
+.f-gecko{fill:var(--gecko)}.f-gecko2{fill:var(--gecko-2)}.f-geckoeye{fill:var(--i-dark)}
+.s-gecko{fill:none;stroke:var(--gecko);stroke-linecap:round;stroke-linejoin:round}
+.lag-tail{transform-box:fill-box;transform-origin:50% 0;animation:lagtail 6s ease-in-out infinite}
+@keyframes lagtail{0%,80%,100%{transform:none}86%{transform:rotate(10deg)}93%{transform:rotate(-7deg)}}
+.bug-lag.bye .lag-run{animation:lagrun .7s ease-in forwards}
+@keyframes lagrun{to{transform:translateY(-110px);opacity:0}}
+.f-fly{fill:var(--fly)}.f-flyeye{fill:var(--fly-eye)}.f-flywing{fill:var(--fly-wing);opacity:.78}
+.fly-pos{transition:transform .8s cubic-bezier(.45,.05,.55,.95)}
+.bug-fly.flying .fly-wings{transform-box:fill-box;transform-origin:50% 100%;animation:flywing .09s linear infinite alternate}
+@keyframes flywing{to{transform:scaleY(.3)}}
+.bug-fly.flying .fly-wob{animation:flywob .32s ease-in-out infinite alternate}
+@keyframes flywob{0%{transform:translate(-1.6px,1px)}50%{transform:translate(1.6px,-1.6px)}100%{transform:translate(-.6px,1.6px)}}
+.bug-fly.bye .fly-wob{animation:flybye .7s ease-in forwards}
+@keyframes flybye{to{transform:translate(70px,-170px);opacity:0}}
+.e-base .f-pup{transition:transform .45s ease;transform-box:fill-box;transform-origin:center}   /* v78: sempre no centro do olho (antes, ao fim da mordida, a pupila voltava girando em volta de um ponto longe e saía do olho) */   /* o olhar dela vai atrás do bichinho (o JS põe o deslocamento) */
+.scene[data-look="l"][data-fx=""][data-s="ok"] .head{transform:rotate(-6deg)}
+.scene[data-look="r"][data-fx=""][data-s="ok"] .head{transform:rotate(6deg)}
 
 .scene[data-fx="eat"] .fx-eat{display:inline}
 .scene[data-fx="eat"] .head{animation:eat .9s ease-in-out 3}
@@ -1767,6 +1793,8 @@ form [aria-invalid="true"]{border-color:var(--bad)!important;box-shadow:0 0 0 1p
 .add .f-w,.add .f-err,.add .f-req{grid-column:1/-1}
 .add .f-c{display:grid;gap:4px;min-width:0;grid-column:1/-1}
 .f-hint{margin:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.m2h{margin:-4px 0 0;font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}   /* v78: o que repete vira hábito */
+.m2h-b{min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--primary);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .add .f-c select{width:100%}
 .padd .f-err{flex:1 1 100%}
 .pv-form .f-err{margin-top:6px}
@@ -1926,8 +1954,26 @@ li.pz-in{animation:flash 1.6s ease-out}
 /* ---------- hábitos ---------- */
 .habits{margin-top:28px}
 .hrows{margin-top:10px}
-.hrow{padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border-top:1px solid var(--line)}
+.hrow{position:relative;border-top:1px solid var(--line)}
 .hrow:first-child{border-top:0}
+/* v77: cartão fechado do tamanho do das missões: nome (botão), Focar e pontos; tocar no nome abre o resto */
+.hrow.is-open{background:var(--surface-2)}
+.h-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 14px 5px 4px;min-height:56px}   /* sem espaço para o nome (letra grande em tela estreita), Focar e os pontos descem */
+.h-title{flex:1 1 96px;min-width:0;text-align:left;font:inherit;background:transparent;border:0;border-radius:10px;color:var(--ink);cursor:pointer;padding:8px 6px 8px 6px;min-height:46px;display:flex;align-items:center;gap:6px}
+.h-title:hover{background:var(--surface-2)}
+.h-tt{min-width:0;line-height:1.5}   /* nome e selo seguem como texto (o selo desce se não couber); a setinha fica à esquerda */
+.h-title .h-name{font-size:1.02rem;overflow-wrap:break-word;hyphens:auto}   /* nome comprido quebra com hífen, não no meio da sílaba */
+.h-tt .chip{display:inline-block;margin-left:4px;vertical-align:2px;line-height:1.5;white-space:normal}   /* letra grande em tela estreita: o selo quebra em vez de vazar */
+.h-chev{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .2s}
+.hrow.is-open .h-chev{transform:rotate(180deg)}
+.h-act{flex:none;display:flex;align-items:center;gap:10px;margin-left:auto}   /* pontos e botão andam juntos (descem juntos se não couber) */
+.h-head .h-go{flex:none;min-height:44px;padding:0 12px;font-size:14px;gap:6px;min-width:100px;justify-content:center}   /* Focar e Fiz hoje da mesma largura: os pontos ficam numa coluna só */
+.h-head .pts{flex:none;min-width:50px;text-align:right}
+@media (max-width:359px){ .h-head .h-go svg{display:none} .h-head .h-go{padding:0 10px;min-width:0} .h-act{gap:8px} .h-head .pts{min-width:0} .hrow .h-body{padding-left:8px;padding-right:8px} }   /* depois das regras acima, para valer em 320 */
+.chip.ok{border-color:var(--good);color:var(--good)}
+.h-line{position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--surface-2);overflow:hidden}
+.h-line i{display:block;height:100%;background:var(--primary)}
+.h-body{padding:2px 16px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .h-go-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
 .h-go svg{width:17px;height:17px}
 .h-go.off{opacity:.55}
@@ -1997,6 +2043,8 @@ li.pz-in{animation:flash 1.6s ease-out}
 .rs-tile b{font:700 22px/1.1 var(--font-mono)}
 .rs-tile span{font-size:12.5px;color:var(--muted);line-height:1.3}
 .rs-h{margin:20px 0 8px;font-size:16px}
+.rs-flt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:0 0 14px}   /* v78: Tudo, Hábitos, Missões e Provas */
+.rs-flt button{padding:0 4px;font-size:14px;min-width:0}[data-rs][hidden]{display:none!important}
 .rs-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .rs-list li{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:var(--surface)}
 .rs-n{font-weight:700;font-size:14px;overflow-wrap:anywhere}
@@ -2005,7 +2053,14 @@ li.pz-in{animation:flash 1.6s ease-out}
 .rs-list li.rs-empty{color:var(--muted);font-size:13.5px}
 /* bloco de provas, dentro de Missões */
 .pv-list{display:grid;gap:10px;margin-top:12px}
-.pv{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:12px 14px;display:grid;gap:8px}
+.pv{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0;display:grid;gap:0;min-width:0}
+.pv .h-head{padding:4px 10px 4px 2px}   /* v81d: fechado fica como o hábito (nome, data, pontinhos, pontos e o botão) */
+.pv.is-open .h-chev{transform:rotate(180deg)}
+.pv-sub{display:block;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.pv-sub .pv-when{font-size:12.5px;color:var(--ink)}
+.pv .h-dots{margin-top:4px}
+.pv-body{padding:0 14px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.pv.done .h-name{text-decoration:line-through}
 .pv.hot{border-color:var(--bad)}
 .pv.open{border-color:var(--primary)}
 .pv-top{display:flex;align-items:flex-start;gap:10px}
@@ -2036,12 +2091,27 @@ li.pz-in{animation:flash 1.6s ease-out}
 .pv-chips button{font:inherit;font-size:12.5px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);cursor:pointer}
 .pv-chips button:hover{border-color:var(--primary)}
 .pv-chips button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:700}
+.pv-chip{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:99px;min-width:0;max-width:100%}
+.pv-chip:hover{border-color:var(--primary)}
+.pv-chips .pv-chip button{border:0;min-height:36px;background:transparent;border-radius:99px}
+.pv-chips .pv-chip button:first-child{padding:0 2px 0 12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-chips .pv-chip .pv-x{width:36px;padding:0 2px 0 0;font-size:17px;line-height:1;color:var(--muted)}
+.pv-chips .pv-chip .pv-x:hover{color:var(--ink)}
 .mat-box{display:grid;gap:6px}.mat-box .f-l{margin:0;font-weight:700;font-size:13px;color:var(--ink)}.mat-box .pv-chips{margin:0}.mat-box .pv-chips button{min-height:38px;padding:0 11px}.mat-g{display:grid;gap:5px}.mat-h{margin:0;font-size:12px;color:var(--muted)}.mat-g .pv-chips + .mat-h{margin-top:3px}.pf-mc{margin:0 0 2px}.seg + .f-hint{margin-top:6px}.pf-mc button{min-height:40px}.f-opt{font-weight:400;color:var(--muted)}
 .mat-box input[type=text]{font:inherit;width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}.mat-box input[hidden]{display:none}
 .chip.mat{border-color:var(--primary);color:var(--primary);max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .chip.pv-ch{border-color:var(--primary);color:var(--primary)}
 .pz-rec{display:grid;gap:5px;justify-items:start}.pz-rec .btn{display:inline-flex;align-items:center;gap:8px}.pz-rec svg{width:18px;height:18px;color:var(--eye)}
 .pv-hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+/* v81: estudo por dia da prova: um quadradinho por dia até a data */
+.pv-log{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--surface-2)}
+.pv-log span{flex-basis:100%;font-size:13px;font-weight:700}
+.pv-log .btn{min-height:44px}
+.pv-body > p{margin:0}   /* o espaço entre as linhas do cartão fica só no gap (antes a margem do parágrafo somava e abria buracos) */
+.pv-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none;max-width:420px}
+.pv-cd{display:grid;gap:2px;justify-items:center;min-width:0}
+.pv-cd i,.pv-cd b{font-style:normal;font-weight:400;font-size:11px;line-height:1.2;color:var(--muted)}
+.pv-cal .pc{width:100%;height:36px;border-radius:8px;font-size:14px;cursor:default}
 .pf-x{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pf-x[hidden]{display:none}.pf-x>div{min-width:0}
 .pv-fbtn{display:flex;gap:8px;flex-wrap:wrap}
 .pv-form .seg button[aria-checked="true"]{background:var(--ink);color:var(--bg)}
@@ -2157,6 +2227,23 @@ li.pz-in{animation:flash 1.6s ease-out}
 .cl-wrap{padding:0}
 #prizeEditor .inner{padding:0}
 .pc.st-pre{background:var(--surface-2);border-style:dashed;opacity:.6}
+/* v80: hábitos em grupos (Com tempo, Só marcar), pontinhos da semana no cartão e o calendariozinho com justificar ao abrir */
+.hgrp .hrows{margin-top:6px}
+.h-dots{display:flex;gap:4px;margin-top:5px}
+.h-dots i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--muted) 35%,transparent)}
+.h-dots .d-done{background:var(--good)}
+.h-dots .d-miss{background:var(--bad)}
+.h-dots .d-miss.comp{background:transparent;box-shadow:inset 0 0 0 1.5px var(--bad)}
+.h-dots .d-just{background:var(--just)}
+.h-dots .d-today{background:transparent;box-shadow:inset 0 0 0 1.5px var(--primary)}
+.h-dots .d-fut,.h-dots .d-pre{opacity:.45}
+.h-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 6px}
+.h-cd{display:grid;gap:3px;justify-items:center;min-width:0}
+.h-cd i{font-style:normal;font-size:11.5px;color:var(--muted)}
+.h-cal .pc{width:100%;height:44px;border-radius:9px;font-size:15px}
+.pc.st-off,.pc.st-free{color:var(--ink)}   /* v80: o tracinho do dia que não conta ficava quase invisível */
+.h-calh{margin:0 0 8px}
+.h-body .pcard{margin:6px 0 10px}
 .preset{margin-top:14px;display:grid;gap:8px}
 .preset .row2{display:flex;gap:8px;flex-wrap:wrap}
 .bar.c0,.sw.c0{fill:var(--c0);background:var(--c0)}
@@ -2266,6 +2353,7 @@ svg .bar{background:none}
     <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5l5.5-2.5 7 3 5.5-2.5v13l-5.5 2.5-7-3L3 19.5z"/><path d="M8.5 4v13M15.5 7v13"/></g></symbol>
     <symbol id="i-seen" viewBox="0 0 24 16"><path d="M1.5 8.5l4 4L14 3.5M8.5 11l1.5 1.5L22.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <!-- foto de perfil da Michonne no chat -->
     <symbol id="i-mich" viewBox="0 0 40 40">
       <polygon points="7,17 9,4 18,12" style="fill:var(--cat);stroke:var(--cat-rim);stroke-width:1.2;stroke-linejoin:round"/>
@@ -5320,6 +5408,29 @@ svg .bar{background:none}
               <g transform="translate(184 46)"><path class="hh f-heart" d="M0 5C0 1-6 0-6 5C-6 9 0 12 0 14C0 12 6 9 6 5C6 0 0 1 0 5z"/></g>
               <g transform="translate(224 64)"><path class="hh f-heart" d="M0 5C0 1-6 0-6 5C-6 9 0 12 0 14C0 12 6 9 6 5C6 0 0 1 0 5z"/></g>
             </g>
+            <!-- v77: lagartixa (vista de cima, a cabeça para cima) e mosca. Ficam por último para o toque chegar nelas; o JS põe o lugar -->
+            <g class="bug bug-lag hot" id="bugLag" data-act="bug" role="button" tabindex="0" aria-label="Uma lagartixa na parede. Toque nela para ganhar 20 moedas">
+              <g class="lag-pos" transform="translate(70 40)">
+                <rect class="bug-hit" x="-22" y="-24" width="44" height="62" rx="12"/>
+                <g class="lag-rot"><g class="lag-run">
+                <g class="lag-tail"><path class="s-gecko" stroke-width="3.4" d="M0 7Q.6 12-.6 16"/><path class="s-gecko" stroke-width="2.3" d="M-.6 16Q-2 21 .4 25"/><path class="s-gecko" stroke-width="1.3" d="M.4 25Q2.4 29 .2 32"/></g>
+                <path class="s-gecko" stroke-width="1.9" d="M-2.6-6.5L-8-10.5L-8.6-14M2.6-6.5L8-10.5L8.6-14M-2.6 4L-8 7.6L-10 11M2.6 4L8 7.6L10 11"/>
+                <g class="f-gecko"><circle cx="-8.6" cy="-14.6" r="1.4"/><circle cx="8.6" cy="-14.6" r="1.4"/><circle cx="-10.2" cy="11.6" r="1.4"/><circle cx="10.2" cy="11.6" r="1.4"/></g>
+                <ellipse class="f-gecko" cx="0" cy="-.5" rx="4.4" ry="9"/>
+                <ellipse class="f-gecko" cx="0" cy="-12" rx="4.2" ry="4.8"/>
+                <circle class="f-geckoeye" cx="-2.5" cy="-13.2" r="1.15"/><circle class="f-geckoeye" cx="2.5" cy="-13.2" r="1.15"/>
+                <g class="f-gecko2"><circle cx="-1.5" cy="-3.4" r=".95"/><circle cx="1.6" cy=".6" r=".95"/><circle cx="-.9" cy="4.4" r=".85"/></g>
+              </g></g></g>
+            </g>
+            <g class="bug bug-fly hot" id="bugFly" data-act="bug" role="button" tabindex="0" aria-label="Uma mosca voando pela casa. Toque nela para espantar e ganhar 20 moedas">
+              <g class="fly-pos"><g class="fly-wob">
+                <circle class="bug-hit" r="20"/>
+                <g class="fly-wings"><ellipse class="f-flywing" cx="-3.4" cy="-2.4" rx="3.8" ry="2.2" transform="rotate(-28 -3.4 -2.4)"/><ellipse class="f-flywing" cx="3.4" cy="-2.4" rx="3.8" ry="2.2" transform="rotate(28 3.4 -2.4)"/></g>
+                <ellipse class="f-fly" cx="0" cy=".8" rx="2.7" ry="3.5"/>
+                <circle class="f-fly" cx="0" cy="-3" r="2.1"/>
+                <circle class="f-flyeye" cx="-1.15" cy="-3.6" r=".95"/><circle class="f-flyeye" cx="1.15" cy="-3.6" r=".95"/>
+              </g></g>
+            </g>
           </svg>
           <!-- v62: sala de brinquedos: brincar (de novo) com o brinquedo que está do lado dela -->
           <button type="button" class="toy-more" id="toyMore" data-act="toy-again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-again"/></svg><span id="toyMoreT">Brincar</span></button>
@@ -5454,7 +5565,7 @@ svg .bar{background:none}
           <p><b>Como começar</b>: escolha no que focar e toque em Iniciar. O cronômetro aparece no alto da tela.</p>
           <p><b>Livre e provas</b>: o relógio mostra quanto tempo você está focando, e você encerra quando quiser. Se escolher uma meta, ela comemora quando você chegar lá e o relógio continua. O tempo focado em uma prova vai somando nela. <b>Hábito</b>: comemora no mínimo e vai até o máximo do dia.</p>
           <p><b>Viagem</b>: cada minuto de foco leva ela adiante. Até o máximo do hábito no dia conta inteiro; depois, conta metade. A cada 2 min você ganha 1 ponto (até 20 por dia), e os pontos liberam os cuidados com a Michonne.</p>
-          <p><b>Pausar</b>: ela espera parada na rua. Se você for para outro app no meio da sessão, o cronômetro pausa sozinho e, ao voltar, você continua sem perder tempo nem pontos. <b>Tela apagada</b>: com a permissão (no quadro embaixo do Iniciar), apagar a tela não pausa: ela continua andando. <b>Voltar para casa</b>: encerra a sessão (pede confirmação) e a viagem continua de onde parou na próxima vez.</p>
+          <p><b>Pausar</b>: ela espera parada na rua. Se você for para outro app no meio da sessão, o cronômetro pausa sozinho e, ao voltar, você continua sem perder tempo nem pontos. <b>Tela apagada</b>: com a permissão (no quadro embaixo do Iniciar), apagar a tela não pausa, seja pelo botão, seja sozinha: ela continua andando. <b>Voltar para casa</b>: encerra a sessão (pede confirmação) e a viagem continua de onde parou na próxima vez.</p>
           <p><b>Fim da sessão</b>: aparecem os pontos ganhos e você pode fazer uma pausa de 10 minutos.</p>
         </div>
         <!-- antes de começar: no que focar, quanto tempo e Iniciar -->
@@ -5513,18 +5624,24 @@ svg .bar{background:none}
         <span class="rs-range" id="rsRange" aria-live="polite"></span>
         <button type="button" class="rs-arrow" id="rsNext" data-act="rs-next" aria-label="Próxima semana">›</button>
       </div>
-      <div class="rs-hero">
+      <!-- v78: filtro do resumo -->
+      <div class="seg rs-flt" id="rsFlt" role="group" aria-label="Mostrar no resumo">
+        <button type="button" data-act="rs-f" data-id="h" aria-pressed="false">Hábitos</button><button type="button" data-act="rs-f" data-id="m" aria-pressed="false">Missões</button><button type="button" data-act="rs-f" data-id="p" aria-pressed="false">Provas</button><button type="button" data-act="rs-f" data-id="" aria-pressed="true">Tudo</button>
+      </div>
+      <div class="rs-hero" data-rs="t">
         <span class="rs-lbl">Tempo de foco</span>
         <b id="rsTotal">0 min</b>
         <span class="rs-cmp" id="rsCmp"></span>
       </div>
-      <div class="rs-chart" id="rsChart"></div>
-      <p class="rs-day" id="rsDay" aria-live="polite"></p>
-      <div class="rs-tiles" id="rsTiles"></div>
-      <h3 class="rs-h">Hábitos</h3>
-      <ul class="rs-list" id="rsHabits"></ul>
-      <h3 class="rs-h">Provas e entregas</h3>
-      <ul class="rs-list" id="rsProvas"></ul>
+      <div class="rs-chart" id="rsChart" data-rs="t"></div>
+      <p class="rs-day" id="rsDay" aria-live="polite" data-rs="t"></p>
+      <div class="rs-tiles" id="rsTiles" data-rs="t"></div>
+      <h3 class="rs-h" data-rs="h">Hábitos</h3>
+      <ul class="rs-list" id="rsHabits" data-rs="h"></ul>
+      <h3 class="rs-h" data-rs="m">Missões concluídas</h3>
+      <ul class="rs-list" id="rsMis" data-rs="m"></ul>
+      <h3 class="rs-h" data-rs="p">Provas e entregas</h3>
+      <ul class="rs-list" id="rsProvas" data-rs="p"></ul>
     </section>
 
     <section class="screen" id="s-missoes" data-screen="missoes" aria-labelledby="h-missions" hidden>
@@ -5536,6 +5653,7 @@ svg .bar{background:none}
           <div class="dc-head"><span class="label" id="h-day">O dia termina em</span><span class="count" id="dcStatus"></span></div>
           <div class="dc-top">
             <span class="dc-clock" id="dcClock" role="timer" aria-label="Tempo até o dia terminar">0:00:00</span>
+            <a class="btn small" id="dcVh" href="#virada" aria-label="Mudar a hora em que o dia termina">Mudar a hora</a><!-- v76: atalho pedido pelo Diogo -->
           </div>
           <div class="bar"><i id="dcBar"></i></div>
           <p class="note" id="dcNote"></p>
@@ -5544,9 +5662,9 @@ svg .bar{background:none}
         <!-- nova missão: um quadradinho com + que abre o cadastro -->
         <button type="button" class="new-tile" id="mNewBtn" data-act="new-open" data-id="m" aria-expanded="false" aria-controls="addForm"><span class="nt-plus" aria-hidden="true">+</span><span>Nova missão</span></button>
         <form class="add" id="addForm" autocomplete="off" novalidate hidden>
-          <div class="f-w mat-box" id="newMat"></div>
           <label class="f-l f-w" for="newTitle">Nome da missão <span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="newTitle" maxlength="70" placeholder="Ex.: arrumar a mesa, ler 10 páginas" required>
+          <p class="f-w m2h">Repete todo dia? <button type="button" class="m2h-b" data-act="m2h">Criar como hábito</button></p>
           <div class="f-c"><label class="f-l" for="newLevel">Importância</label>
           <select id="newLevel" data-hint="lv" aria-describedby="newLevelH"></select>
           <p class="f-hint" id="newLevelH"></p></div>
@@ -5596,7 +5714,6 @@ svg .bar{background:none}
           <button type="button" role="radio" data-act="vh" data-id="3" aria-checked="false">3 h</button>
           <button type="button" role="radio" data-act="vh" data-id="4" aria-checked="false">4 h</button>
           <button type="button" role="radio" data-act="vh" data-id="5" aria-checked="false">5 h</button>
-          <button type="button" role="radio" data-act="vh" data-id="6" aria-checked="false">6 h</button>
         </div>
         <p class="f-hint" id="vhNow" role="status"></p></div>
       <p class="f-hint">As datas das provas e entregas continuam as do calendário.</p>
@@ -5636,19 +5753,19 @@ svg .bar{background:none}
           <label class="pf-l" for="pfDate">Data <span class="req" aria-hidden="true">*</span></label>
           <input type="date" id="pfDate" required>
         </div>
+        <!-- v81: no lugar das horas no total, a pergunta do estudo por dia (pedido do Diogo: parecido com o hábito, mas com prazo) -->
         <div>
-          <p class="pf-l" id="pfMetaL">Quanto quer estudar no total <span class="f-opt">(opcional)</span></p>
-          <!-- v63: horas e minutos sempre à vista, com atalhos (antes ficavam escondidos em "Personalizar…", no fim de uma lista) -->
-          <div class="pv-chips pf-mc" id="pfMetaC" role="group" aria-labelledby="pfMetaL">
-            <button type="button" data-act="pf-meta" data-id="0" aria-pressed="true">Sem meta</button><button type="button" data-act="pf-meta" data-id="120" aria-pressed="false">2 h</button><button type="button" data-act="pf-meta" data-id="240" aria-pressed="false">4 h</button><button type="button" data-act="pf-meta" data-id="360" aria-pressed="false">6 h</button><button type="button" data-act="pf-meta" data-id="600" aria-pressed="false">10 h</button>
+          <p class="pf-l" id="pfDayL">Quer estudar um tempo por dia até a data?</p>
+          <div class="seg" role="radiogroup" aria-labelledby="pfDayL">
+            <button type="button" role="radio" data-act="pf-day" data-id="1" aria-checked="false">Sim</button>
+            <button type="button" role="radio" data-act="pf-day" data-id="0" aria-checked="true">Não</button>
           </div>
-          <div class="pf-x" id="pfX">
-            <div><label class="pf-l" for="pfXh">Horas</label><input type="number" id="pfXh" min="0" max="99" inputmode="numeric" placeholder="0"></div>
-            <div><label class="pf-l" for="pfXm">Minutos</label><input type="number" id="pfXm" min="0" max="59" inputmode="numeric" placeholder="0"></div>
+          <p class="f-hint" id="pfDayH" aria-live="polite"></p>
+          <div class="pf-x" id="pfDayX" hidden>
+            <div><label class="pf-l" for="pfDmin">Mínimo por dia (min) <span class="req" aria-hidden="true">*</span></label><input type="number" id="pfDmin" data-mins min="1" max="600" value="30" inputmode="numeric"><p class="f-hint" id="pfDminT" hidden></p></div>
+            <div><label class="pf-l" for="pfDmax">Máximo por dia (min) <span class="req" aria-hidden="true">*</span></label><input type="number" id="pfDmax" data-mins min="1" max="600" value="60" inputmode="numeric"><p class="f-hint" id="pfDmaxT" hidden></p></div>
           </div>
-          <p class="pv-hint">Todo o tempo que você estudar para ela vai somando, mesmo passando da meta.</p>
         </div>
-        <label class="rem-sw"><input type="checkbox" id="pfMis" checked><span><b>Missão todo dia</b><span id="pfMisT"></span></span></label>   <!-- v63 -->
         <label class="rem-sw"><input type="checkbox" id="pfRem" checked><span><b>Lembrete</b><span>A Michonne avisa quando a data estiver chegando.</span></span></label>
         <p class="f-req">* obrigatório</p>
         <div class="pv-fbtn">
@@ -5748,7 +5865,7 @@ svg .bar{background:none}
                   <button type="button" class="help-btn" data-act="help" data-id="hHelp" aria-expanded="false" aria-controls="hHelp" aria-label="O que são hábitos">?</button></div>
                 <div class="help-pop" id="hHelp" data-help="habitos" hidden></div>
                 <a class="map-link" href="#mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg><span><b>Mapa da viagem</b><span id="mapLinkSub">Onde a Michonne já passou e o que falta</span></span></a>
-        <ul class="rows hrows" id="hBoard"></ul>
+        <div class="hboard" id="hBoard"></div>
         <!-- novo hábito: quadradinho com + que abre o cadastro (nome, dias, mínimo e máximo; pontos em Mais opções) -->
         <button type="button" class="new-tile" id="hNewBtn" data-act="new-open" data-id="h" aria-expanded="false" aria-controls="hAddForm"><span class="nt-plus" aria-hidden="true">+</span><span>Novo hábito</span></button>
         <form id="hAddForm" class="hform hnew" autocomplete="off" novalidate hidden>
@@ -6006,7 +6123,7 @@ svg .bar{background:none}
 
 var HOUR = 3600000, MIN = 60000;   /* o dia começa quando ela acorda (primeira abertura depois da virada) e termina à meia-noite ou na hora que a pessoa escolheu (v73) */
 var RF = 100 / (38 * HOUR);      /* comida: de 100 a 0 em 38 h */
-var STARVE_GRACE = 12 * HOUR;    /* comida zerada por 12 h: ela não aguenta */
+var STARVE_GRACE = 14 * HOUR;    /* comida zerada por 14 h: ela não aguenta (v77: eram 12; o Diogo pediu mais 2 h) */
 var RA = 100 / (36 * HOUR);      /* alegria: de 100 a 0 em 36 h */
 var SAD_LIMIT = 18 * HOUR;       /* alegria zerada por 18 h: ela não aguenta */
 var START_NEEDS = 50;            /* comida e alegria na primeira vez que o app abre */
@@ -6015,11 +6132,13 @@ var FOCO_PTS_MAX = 20;           /* pontos de foco: 1 a cada 2 min corridos, at�
 var FOCO_JOY_MAX = 30;           /* alegria vinda do foco: cerca de +1% por minuto, até 30% por dia */
 var REST_MAX = 15 * MIN;         /* pausada há mais de 15 min, ela volta sozinha para casa (era 30; o Diogo pediu 15) */
 /* ---------- jornada (v10): a volta ao mundo é medida em minutos de foco ----------
-   meta da volta = soma de (ideal × dias por semana) de todos os hábitos × 4 semanas, entre 25 h e 100 h.
-   Fazendo o ideal nos dias combinados, a volta fecha em cerca de um mês.
+   meta da volta = soma de (ideal × dias por semana) de todos os hábitos × 2 semanas, entre 12 h e 50 h.
+   Fazendo o ideal nos dias combinados, a volta fecha em cerca de duas semanas.
+   v77: a volta ficou com a metade do tamanho (eram 4 semanas, entre 25 h e 100 h): o Diogo achou os níveis longe demais
+   (nível 5 a 10 h, nível 10 a 48 h). Quem já jogava fica na mesma cidade e na mesma fração do trecho (jrHalf).
    A meta fica congelada durante a volta: hábito novo só muda a próxima.
    Cada hábito conta inteiro até o ideal dele no dia; passou disso, conta pela metade (sem hábito: 60 min). */
-var JR_MIN = 25 * 60, JR_MAX = 100 * 60, JR_DEF = 60 * 60, JR_FREE = 60;
+var JR_MIN = 12 * 60, JR_MAX = 50 * 60, JR_DEF = 30 * 60, JR_FREE = 60, JR_WEEKS = 2;
 var STOPS = [   /* 10 paradas, cada uma com 1/10 da volta (2 a 3 por semana) e uma cor própria; a ordem segue o globo, sempre para o leste */
   {id:'bairro',  n:'o bairro',          em:'no bairro',            a:'ao bairro'},
   {id:'rio',     n:'Rio de Janeiro',    em:'no Rio de Janeiro',    a:'ao Rio de Janeiro'},
@@ -6037,10 +6156,10 @@ function known(i){ var J = state.jr; return J.lap > 0 || i <= stopOf(J).i; }
 var EARTH_KM = 40075;            /* só para mostrar: a fração da volta vezes a volta da Terra */
 function jrGoalOf(s){
   var sum = 0;
-  (s.habits || []).forEach(function(h){ if(!h.ck) sum += h.ideal * h.wk * 4; });
+  (s.habits || []).forEach(function(h){ if(!h.ck) sum += h.ideal * h.wk * JR_WEEKS; });
   return Math.max(JR_MIN, Math.min(JR_MAX, sum || JR_DEF));
 }
-function newJr(s){ return {lap:0, goal:jrGoalOf(s), prog:0, dk:'', hs:{}, done:[], party:0, tv:2}; }   /* done: voltas fechadas (data, tamanho, prêmio); party: festa ainda não vista */   /* prog: minutos de jornada nesta volta; hs: segundos de foco por hábito hoje */
+function newJr(s){ return {lap:0, goal:jrGoalOf(s), prog:0, dk:'', hs:{}, done:[], party:0, tv:3}; }   /* done: voltas fechadas (data, tamanho, prêmio); party: festa ainda não vista */   /* prog: minutos de jornada nesta volta; hs: segundos de foco por hábito hoje */
 /* v60 (G2): a primeira parada fica perto (45 min de foco) e cada trecho seguinte é um pouco mais longo que o anterior (antes os 10 eram iguais, e o primeiro levava umas 6 h).
    A volta inteira continua do mesmo tamanho, e ninguém volta para trás: cada parada ficou igual ou mais perto que antes.
    stopAt(k) = minutos de foco em que ela chega à parada k (k = 10 fecha a volta). Cada parada vale 10% da volta no mapa e no gatinho */
@@ -6065,6 +6184,12 @@ function jrMove(J){   /* passa o progresso dos trechos antigos para os novos: me
   while(i < n - 1 && J.prog >= stopAtOld(i + 1, J.goal)) i++;
   a = stopAtOld(i, J.goal); b = stopAtOld(i + 1, J.goal);
   return Math.max(0, Math.min(J.goal - 0.001, stopAt(i, J.goal) + Math.max(0, Math.min(1, (J.prog - a) / (b - a))) * (stopAt(i + 1, J.goal) - stopAt(i, J.goal))));
+}
+function jrHalf(p, g1, g2){   /* v77: a volta encolheu (g1 → g2): mesma cidade e mesma fração do trecho; o primeiro trecho (45 min) não muda */
+  var i = 0, n = STOPS.length, a, b;
+  while(i < n - 1 && p >= stopAt(i + 1, g1)) i++;
+  a = stopAt(i, g1); b = stopAt(i + 1, g1);
+  return Math.max(0, Math.min(g2 - 0.001, stopAt(i, g2) + Math.max(0, Math.min(1, (p - a) / (b - a))) * (stopAt(i + 1, g2) - stopAt(i, g2))));
 }
 function stopOf(J){
   var g = J.goal, p = Math.max(0, Math.min(g - 0.0001, J.prog)), i = 0;
@@ -6199,6 +6324,7 @@ var LINES = {
   both: ['Ela está de barriga vazia e sem ânimo. Cumpra missões para cuidar dela.', 'Sem comida e sem alegria. Ela conta com você.']
 };
 var CHAT_MAX = 40;               /* a conversa guarda as 40 mensagens mais recentes */
+var PV_P0 = 8, PV_P1 = 20, PV_DONE_PTS = 30, PV_DONE_C = 6, PV_N0 = 30, PV_N1 = 60;   /* v81e: sem tempo por dia, 30 min de Focar valem 8 e 1 h vale 20 (pedido do Diogo: o mesmo estudo vale o mesmo) */   /* v81: estudo por dia da prova (mínimo 8, máximo 20, como um hábito) e Concluir (30 pontos e 6 moedas, uma vez só) */
 var CHAT_DANGER = 4 * HOUR;      /* o pedido de socorro vem quando faltam 4 h ou menos para ela não aguentar */
 /* v15: ela não ensina mais o jogo pelo sino (agora é o tutorial). Pelo sino vêm os lembretes e as falas soltas */
 var REM_ANTE = [1, 2, 3, 7];     /* lembretes de prova: começar a avisar quantos dias antes */
@@ -6211,12 +6337,17 @@ var NEWS_V = 3;
 var NTOUR = [
   {t:'Chegou novidade!', x:'A Michonne aprendeu {n} truques novos para o seu foco render mais. Vem ver: leva 20 segundos.'},
   {go:'habitos', hk:1, sel:'#hAddForm .hk-pick', t:'Hábito de só marcar', x:'Acordar cedo, beber água, arrumar a cama: agora tem hábito sem cronômetro. Escolha Só marcar e, no dia, é só tocar em Fiz hoje.'},
-  {go:'passeio', sel:'#tScr', scr:1, t:'Pode apagar a tela', x:'No foco, a Michonne continua andando mesmo com a tela do celular apagada. Se você for para outro app, ela para e espera você voltar.',
+  {go:'passeio', sel:'#tScr', scr:1, t:'Pode apagar a tela', x:'No foco, pode apagar a tela, pelo botão ou deixando apagar sozinha: a Michonne continua andando. Se você for para outro app, ela para e espera você voltar.',
     xOff:'No foco, a tela fica acesa sozinha: não precisa ficar tocando nela. Se você for para outro app, a Michonne para e espera você voltar.'},
-  {go:'mais', sel:'#s-mais a[href="#virada"]', vh:1, t:'Você escolhe quando o dia acaba', x:'Estuda depois da meia-noite? Em Hora de virar o dia, escolha até 6 h da manhã. O que você fizer de madrugada conta para o dia que está terminando.'}
+  {go:'mais', sel:'#s-mais a[href="#virada"]', vh:1, t:'Você escolhe quando o dia acaba', x:'Estuda depois da meia-noite? Em Hora de virar o dia, escolha até 5 h da manhã. O que você fizer de madrugada conta para o dia que está terminando.'}
 ];
 var TALK_GAP = 12 * MIN;         /* falas soltas: no máximo uma a cada 12 min de app aberto */
-var TALK_MAX = 4;                /* e no máximo 4 por dia */
+var TALK_MAX = 4;                /* e no máximo 4 por dia (o Diogo não quer mensagem demais: distrai) */
+var TALK_MEM = 28;               /* v77: ela lembra as últimas 28 falas (uns 7 dias) para não repetir */
+var BUG_DAY = 3;                 /* v77: lagartixa e mosca só a partir do 3º dia de app ("essa fala tem que demorar um pouco") */
+var BUG_GAP = 4 * 24 * HOUR;     /* e no mínimo 4 dias entre uma fala de bichinho e outra */
+var BUG_TTL = 24 * HOUR;         /* o bichinho fica na casa até alguém tocar nele, ou por 24 h */
+var BUG_COINS = 20;              /* tocar no bichinho: +20 moedas (o Diogo escolheu 20 para a lagartixa; a mosca vale o mesmo) */
 var AWAY_MS = 5 * HOUR;          /* ficou 5 h ou mais sem abrir: ela diz que sentiu saudade */
 var DEAD_MSG = {fome:'A Michonne partiu de fome.', tristeza:'A Michonne partiu de tristeza.', rua:'A Michonne não voltou do passeio.'};
 var NOTE = {
@@ -6238,14 +6369,15 @@ function newState(){
     tut:0,                     /* v15: tutorial já visto (ou pulado) */
     rem:{pv:1, ante:3, ms:1, hb:1},   /* v15: lembretes ligados e com quantos dias de antecedência avisa das provas */
     rdone:{},                  /* v15: lembretes já dados: rdone['pv:id'] = dia do último aviso, rdone['ask:id'] = 1 (já perguntou como foi), rdone.ms / rdone.hb = dia */
-    talk:{k:'', n:0, ids:[]},  /* v15: falas soltas de hoje (quantas e quais, para não repetir) */
+    talk:{k:'', n:0, ids:[], one:[], bt:0},  /* v15: falas soltas de hoje (quantas) e as últimas ditas (para não repetir); v77: one = falas que só saem uma vez (a da caixa), bt = quando veio a última fala de bichinho */
+    bug:null,                  /* v77: bichinho na casa {k:'lag'|'mosca', at, r: cômodo da lagartixa, sd: sorteio do lugar} */
     fl:{},                   /* v14: foco sem hábito por dia, em segundos: fl['2026-11-26'] = {l: livre, p: provas} */
     provas:[],                 /* v11: provas e entregas {id, k:'prova'|'entrega', mat, d:'2026-12-10', ses, feitas, sec, done, c} */
     chat:[], tips:[], cflag:{},  /* v9: conversa da Michonne (miado + tradução), dicas já ensinadas e avisos já dados (para não repetir) */
     moedas:0,                 /* v8: moedas dos baús, gastas na loja do telhado; não zeram à meia-noite */
     racaoAte:Date.now() + RACAO_MS, foods:{},   /* v16: a ração vale até esta hora (cada saco dura 1 semana; quem começa ganha o primeiro); comidinhas: foods.atum = quantas tem */
     fsec:{}, fale:{k:'', v:0},   /* v7: segundos de foco por dia e alegria vinda do foco hoje */
-    jr:{lap:0, goal:JR_DEF, prog:0, dk:'', hs:{}, done:[], party:0, tv:2},   /* v10: jornada pelo mundo (substitui a distância em metros da v7) */
+    jr:{lap:0, goal:JR_DEF, prog:0, dk:'', hs:{}, done:[], party:0, tv:3},   /* v10: jornada pelo mundo (substitui a distância em metros da v7); tv 3 = volta com metade do tamanho (v77) */
     missions: [],              /* começa vazio: as missões são só as que você adiciona */
     began:0, dayStart:0, dayEnded:false, dk:'', eh:0, vh:0, nv:NEWS_V, lastDay:null, dayId:1, streak:0, best:0,
     fome:0, fomeAt:0, ale:0, aleAt:0,
@@ -6255,6 +6387,7 @@ function newState(){
     prizes: clone(DEF_PRIZES),
     hjust:{}, pnotes:{},       /* planejamento: ausências justificadas hjust['2026-11-14'][id] = texto, e observações por mês */
     habits:[], hlog:{},        /* hábitos recorrentes e o registro de minutos por dia: hlog['2026-11-14'][id] */
+    mlog:{},                   /* v78: missões concluídas por dia, para o Resumo da semana: mlog['2026-12-03'][id] = {t, p} */
     pzA:'',                    /* v63: aviso dos prêmios na primeira missão */
     mats:[],                   /* v63: as suas matérias, da usada por último para trás */
     bk:0,                      /* v61: quando a última cópia do progresso foi guardada */
@@ -6281,10 +6414,18 @@ function normalize(x){
     });
   }
   s.pzA = x.pzA === 'no' || /^\d{4}-\d{2}-\d{2}$/.test(String(x.pzA)) ? String(x.pzA) : x.pzA === undefined && (num(x.began, 0) > 0 && (num(x.nb, 0) > 0 || s.missions.length)) ? 'no' : '';   /* quem já usava não vê o aviso */
+  s.mlog = {};   /* v78: quem vem de antes começa sem histórico de missões (só passa a anotar agora); guarda até 120 dias */
+  if(x.mlog && typeof x.mlog === 'object') Object.keys(x.mlog).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k) && x.mlog[k] && typeof x.mlog[k] === 'object'; }).sort().slice(-120).forEach(function(k){
+    var d = {};
+    Object.keys(x.mlog[k]).slice(0, 80).forEach(function(id){ var e = x.mlog[k][id]; if(e && typeof e.t === 'string') d[String(id).slice(0, 40)] = {t:e.t.slice(0, 70), p:num(e.p, 0)}; });
+    if(Object.keys(d).length) s.mlog[k] = d;
+  });
   /* v63: matérias guardadas; quem vem de antes começa com as das provas e missões que tem */
   s.mats = (Array.isArray(x.mats) ? x.mats : [].concat(Array.isArray(x.provas) ? x.provas.map(function(p){ return p && p.mat; }) : [], s.missions.map(function(m){ return m.mat; })))
     .filter(function(y, i, l){ return typeof y === 'string' && y.trim() && !isArea(y) && l.findIndex(function(z){ return typeof z === 'string' && nrm(z.trim()) === nrm(y.trim()); }) === i; })
     .map(function(y){ return y.trim().slice(0, 40); }).slice(0, 12);
+  /* v81f: matérias que você tirou da lista (o x do botãozinho); voltam se você usar de novo */
+  s.matHide = (Array.isArray(x.matHide) ? x.matHide : []).filter(function(y){ return typeof y === 'string' && y.trim(); }).map(function(y){ return y.trim().slice(0, 40); }).slice(0, 60);
   if(num(x.v, 0) < 5){   /* saves antigos: tira as missões de exemplo que vinham prontas, mantém as que você criou */
     var seedIds = SEED.map(function(m){ return m.id; });
     s.missions = s.missions.filter(function(m){ return seedIds.indexOf(m.id) < 0; });
@@ -6382,15 +6523,21 @@ function normalize(x){
     s.provas = x.provas.filter(function(p){ return p && p.id && p.mat && /^\d{4}-\d{2}-\d{2}$/.test(String(p.d)); }).slice(0, 200).map(function(p){
       /* v13: no lugar do número de sessões, uma meta de horas de estudo (opcional, em minutos; 0 = sem meta) */
       var mh = Math.max(0, Math.min(5999, Math.round(num(p.mh, 0))));   /* v57 (P16): até 99 h 59 min (antes 20 h) */
+      var dmN = Math.max(0, Math.min(600, Math.round(num(p.dm, 0))));   /* v81: estudo por dia (antes não existia: começa sem) */
       return {id:String(p.id).slice(0, 24), k:p.k === 'entrega' ? 'entrega' : 'prova', mat:String(p.mat).slice(0, 40), d:String(p.d), mh:mh,
         feitas:Math.max(0, Math.min(99, Math.round(num(p.feitas, 0)))), sec:Math.max(0, Math.min(3600000, Math.round(num(p.sec, 0)))), done:!!p.done, c:num(p.c, 0),
         /* v12: dia em que foi concluída e os dias de cada sessão feita (para o resumo da semana); antes não existiam */
         fd:p.done && /^\d{4}-\d{2}-\d{2}$/.test(String(p.fd)) ? String(p.fd) : '',
         sl:Array.isArray(p.sl) ? p.sl.filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(String(k)); }).slice(-99).map(String) : [],
         rem:p.rem === 0 ? 0 : 1,   /* v15: lembrete desta prova (antes não existia: começa ligado) */
-        ms:p.ms === 1 ? 1 : 0, md:/^\d{4}-\d{2}-\d{2}$/.test(String(p.md)) ? String(p.md) : ''};   /* v63: missão todo dia (nas provas de antes começa desligada, para não mudar a meta do dia de quem já usa) */
+        ms:0, md:'',   /* v81: a prova não manda mais missão para Missões (a "missão todo dia" da v63 saiu) */
+        dm:dmN, dx:Math.max(dmN, Math.min(600, Math.round(num(p.dx, dmN)))),
+        s0:/^\d{4}-\d{2}-\d{2}$/.test(String(p.s0)) ? String(p.s0) : dmN ? dkey(num(p.c, Date.now())) : '',
+        ds:(function(o){ var r = {}; if(o && typeof o === 'object') Object.keys(o).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort().slice(-120).forEach(function(k){ var v = Math.max(0, Math.min(86400, Math.round(num(o[k], 0)))); if(v) r[k] = v; }); return r; })(p.ds),
+        pk:/^\d{4}-\d{2}-\d{2}$/.test(String(p.pk)) ? String(p.pk) : ''};
     });
   }
+  s.missions = s.missions.filter(function(m){ return !m.pv || m.done; });   /* v81: a missão automática que não foi feita sai; a feita fica no histórico do dia */
   if(x.foco && typeof x.foco === 'object'){   /* v6: rodada de foco salva (antes da v6 ela não existia e começa parada em 10 min) */
     var F0 = x.foco, fm = Math.round(num(F0.dur, 600) / 60);
     if(!(fm >= FOCO_MIN && fm <= 600)) fm = 10;   /* sessão de hábito pode ir até o máximo do dia (até 600 min) */
@@ -6437,11 +6584,13 @@ function normalize(x){
      a mesma fração da volta (e as voltas completas) passa para a meta nova, ninguém perde caminho */
   s.jr = newJr(s);
   if(x.jr && typeof x.jr === 'object'){
-    var J0 = x.jr, jg = num(J0.goal, 0);
-    s.jr.goal = jg >= JR_MIN && jg <= JR_MAX ? jg : jrGoalOf(s);
+    var J0 = x.jr, jg = num(J0.goal, 0), half = J0.tv !== 3;
+    /* v77: saves de antes têm a volta do tamanho antigo (4 semanas, 25 h a 100 h): primeiro ajeita no tamanho antigo, depois encolhe pela metade */
+    s.jr.goal = half ? (jg >= 1500 && jg <= 6000 ? jg : Math.max(1500, Math.min(6000, jrGoalOf(s) * 2))) : jg >= JR_MIN && jg <= JR_MAX ? jg : jrGoalOf(s);
     s.jr.lap = Math.max(0, Math.floor(num(J0.lap, 0)));
     s.jr.prog = Math.max(0, Math.min(s.jr.goal - 0.001, num(J0.prog, 0)));
-    if(J0.tv !== 2) s.jr.prog = jrMove(s.jr);   /* v63: trechos novos */
+    if(J0.tv !== 2 && J0.tv !== 3) s.jr.prog = jrMove(s.jr);   /* v63: trechos novos */
+    if(half){ var g2 = Math.max(JR_MIN, Math.min(JR_MAX, Math.round(s.jr.goal / 2))); s.jr.prog = jrHalf(s.jr.prog, s.jr.goal, g2); s.jr.goal = g2; }
     if(Array.isArray(J0.done)){
       s.jr.done = J0.done.filter(function(d){ return d && d.t; }).slice(-60).map(function(d){
         return {t:num(d.t, 0), h:Math.max(0, num(d.h, 0)), c:Math.max(0, Math.round(num(d.c, 0))), it:ITEM[d.it] ? String(d.it) : ''};
@@ -6476,10 +6625,14 @@ function normalize(x){
       if(a && m.a.pid && /^[\w-]{1,24}$/.test(String(m.a.pid))) a.pid = String(m.a.pid);   /* v15: lembrete que abre o foco de uma prova */
       if(a) a.label = a.label.replace(/^(Passear|Estudar agora|Revisar agora)$/, function(x){ return x === 'Passear' ? 'Focar' : x === 'Revisar agora' ? 'Focar na revisão' : 'Focar agora'; }).replace(/^Estudar (?=\S)/, 'Focar em ');   /* v53: mensagens antigas com o nome antigo do botão */
       if(a && a.href === '#missoes' && /^Ver (provas|entregas)$/.test(a.label)) a.href = '#provas';   /* v55: provas ganharam tela própria */
-      return {id:String(m.id).slice(0, 24), t:num(m.t, 0), k:/^(need|warn|sad|happy|tip|ev|rem|ini)$/.test(String(m.k)) ? String(m.k) : 'ev',
+      var o = {id:String(m.id).slice(0, 24), t:num(m.t, 0), k:/^(need|warn|sad|happy|tip|ev|rem|ini)$/.test(String(m.k)) ? String(m.k) : 'ev',
         m:String(m.m || 'Miau!').slice(0, 200), tr:String(m.tr).slice(0, 400), a:a, read:!!m.read, seen:!!m.seen};   /* seen: você traduziu (vistos coloridos) */
+      if(/^(lag|mosca)$/.test(String(m.ev))){ o.ev = String(m.ev); if(m.evd) o.evd = 1; }   /* v77: fala do bichinho (ele aparece quando você traduz) */
+      return o;
     });
   }
+  if(x.bug && typeof x.bug === 'object' && /^(lag|mosca)$/.test(String(x.bug.k)) && num(x.bug.at, 0) > Date.now() - BUG_TTL && num(x.bug.at, 0) <= Date.now())
+    s.bug = {k:String(x.bug.k), at:num(x.bug.at, 0), r:Math.max(0, Math.min(2, Math.round(num(x.bug.r, 0)))), sd:Math.max(0, Math.round(num(x.bug.sd, 0))) % 9973};
   if(Array.isArray(x.tips)) x.tips.forEach(function(id){ id = String(id); if(id && s.tips.indexOf(id) < 0) s.tips.push(id.slice(0, 20)); });
   if(x.cflag && typeof x.cflag === 'object'){
     Object.keys(x.cflag).forEach(function(k){ var v = x.cflag[k]; if(v) s.cflag[k.slice(0, 20)] = typeof v === 'string' ? v.slice(0, 12) : 1; });
@@ -6501,9 +6654,10 @@ function normalize(x){
       else if(/^\d{4}-\d{2}-\d{2}$/.test(String(v))) s.rdone[k] = String(v);
     });
   }
-  if(x.talk && typeof x.talk === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(x.talk.k))){
-    s.talk = {k:String(x.talk.k), n:Math.max(0, Math.min(9, Math.round(num(x.talk.n, 0)))),
-      ids:Array.isArray(x.talk.ids) ? x.talk.ids.map(String).filter(function(t){ return /^[a-z]{1,12}$/.test(t); }).slice(-12) : []};
+  if(x.talk && typeof x.talk === 'object'){   /* v77: as falas já ditas, a caixa e o último bichinho valem mesmo sem o dia (k) */
+    var tid = function(a, n){ return Array.isArray(a) ? a.map(String).filter(function(t){ return /^[a-z]{1,12}$/.test(t); }).slice(-n) : []; }, tk = /^\d{4}-\d{2}-\d{2}$/.test(String(x.talk.k));
+    s.talk = {k:tk ? String(x.talk.k) : '', n:tk ? Math.max(0, Math.min(9, Math.round(num(x.talk.n, 0)))) : 0, ids:tid(x.talk.ids, TALK_MEM), one:tid(x.talk.one, 20),
+      bt:Math.max(0, Math.min(Date.now(), num(x.talk.bt, 0)))};
   }
   syncUnlocksOf(s);
   return s;
@@ -6567,10 +6721,22 @@ setInterval(function(){ if(!document.hidden) pullRemote(); }, 30000);
 function persist(){
   if(ui.noSave) return;   /* v70: o teste está recomeçando */
   state.t = Date.now();
+  mlogSync(state);
   try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
   if(docRef){ clearTimeout(saveTimer); saveTimer = setTimeout(flush, 600); }
 }
 
+/* v78: anota no dia as missões concluídas (para o Resumo da semana); desmarcou, sai da anotação. Apagar depois de concluir não tira. */
+function mlogSync(s){
+  var k = curKeyOf(s), L = s.mlog || (s.mlog = {}), where = {};
+  Object.keys(L).forEach(function(d){ Object.keys(L[d]).forEach(function(id){ where[id] = d; }); });
+  (s.missions || []).forEach(function(m){
+    var d = where[m.id];
+    if(m.done && !d) (L[k] = L[k] || {})[m.id] = {t:m.t, p:pts(m)};
+    else if(!m.done && d){ delete L[d][m.id]; if(!Object.keys(L[d]).length) delete L[d]; }
+    else if(m.done && d && L[d][m.id].t !== m.t) L[d][m.id].t = m.t;
+  });
+}
 /* ---------- missões, pontos e baús ---------- */
 function pts(m){ return LV[m.lv] ? LV[m.lv].p : 5; }
 function fd(m){ return Math.max(1, Math.round(pts(m) * 0.2)); }
@@ -6587,9 +6753,17 @@ function dkey(ts){ var d = new Date(ts); return d.getFullYear() + '-' + p2(d.get
 function parseKey(k){ var a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2], 12); }
 function addDays(k, n){ var d = parseKey(k); d.setDate(d.getDate() + n); return dkey(d.getTime()); }
 function weekDays(k){ var wd = (parseKey(k).getDay() + 6) % 7, out = [], i; for(i = 0; i < 7; i++) out.push(addDays(k, i - wd)); return out; }
-/* v73: cada dia guarda a própria data (dk) e a hora em que termina (eh, 0 a 6 h do dia seguinte). A escolha da pessoa (vh) vale a partir do próximo dia,
-   para não dar para esticar o dia no último minuto. O que for feito de madrugada, antes da virada, conta para o dia que está terminando. */
-var VH_MAX = 6;
+/* v73: cada dia guarda a própria data (dk) e a hora em que termina (eh, 0 a 5 h do dia seguinte). O que for feito de madrugada, antes da virada, conta para o dia que está terminando.
+   v81 (pedido do Diogo): a escolha (vh) vale já para hoje, se a hora ainda não passou (vhTry); se já passou, vale a partir do próximo dia. Vai só até 5 h (o 6 h saiu). */
+var VH_MAX = 5;
+function vhTry(now){
+  if(!state.dayStart || state.dayEnded || state.vh === state.eh) return false;
+  var old = state.eh;
+  state.eh = state.vh;
+  if(now < dayEndAt(state)) return true;
+  state.eh = old;   /* essa hora já passou hoje: fica para o próximo dia */
+  return false;
+}
 function newKey(s, ts){ return dkey(ts - (s.eh || 0) * HOUR); }   /* a data do dia que começaria agora */
 function dayEndAt(s){ var d = parseKey(s.dk || dkey(s.dayStart)); d.setDate(d.getDate() + 1); d.setHours(s.eh || 0, 0, 0, 0); return d.getTime(); }
 function curKeyOf(s){ return s.dayStart && !s.dayEnded ? s.dk || dkey(s.dayStart) : newKey(s, Date.now()); }   /* o dia dos hábitos é o do dia em andamento */
@@ -6623,6 +6797,18 @@ function calcOf(s){
     if(!hInQuota(s, h, k)) return;
     total += h.p1; hn++;
     if(hDone(s, h, k)){ earned += hPtsFor(h, hMin(s, h, k)); hd++; }
+  });
+  (s.provas || []).forEach(function(p){   /* v81: o estudo por dia da prova entra no dia como um hábito; o Concluir dá os pontos no dia em que foi concluída (uma vez só) */
+    if(p.done && p.pk && p.pk === k){ total += PV_DONE_PTS; earned += PV_DONE_PTS; }
+    if(p.done && p.fd !== k) return;   /* concluiu hoje: o estudo de hoje continua valendo */
+    if(pvNoDay(p, k)){   /* v81e: sem tempo por dia, o Focar dela também dá pontos no dia (30 min = 8, 1 h = 20); só entra no total do dia quando chega aos 30 min */
+      var nm = pvDayMin(p, k);
+      if(nm >= PV_N0){ total += PV_P1; earned += pvDayPts({dm:PV_N0, dx:PV_N1}, nm); }
+      return;
+    }
+    if(!pvDayIn(p, k)) return;
+    total += PV_P1;
+    earned += pvDayPts(p, pvDayMin(p, k));
   });
   var fp = fPtsOf(s, k);   /* pontos de foco: entram como uma missão já cumprida (somam no feito e no total) */
   total += fp; earned += fp;
@@ -6746,7 +6932,6 @@ document.addEventListener('input', function(e){
   var t = e.target, wn = t && t.getAttribute && t.getAttribute('data-wkn');
   if(wn && !$(wn + 'A').checked) wkSync(wn);   /* v57: a quantidade sugere os dias */
   if(t && t.hasAttribute && t.hasAttribute('data-mins')) minsSync(t);
-  if(t && (t.id === 'pfXh' || t.id === 'pfXm')) pfMetaSync();
   if(t && t.id === 'shopQ'){ ui.shopQ = t.value; renderCloset(); $('drawer').scrollTop = 0; return; }   /* v58: busca da loja */
   if(!t || !t.id || !t.form) return;
   if($('err-' + t.id)) fClear(t);
@@ -6866,6 +7051,7 @@ function chatPush(k, tr, o){
   o = o || {};
   var now = Date.now();
   var m = {id:now.toString(36) + Math.random().toString(36).slice(2, 6), t:now, k:k, m:o.m || meow(tr, o.tone || k), tr:tr, a:o.a || null, read:!!ui.chatOpen, seen:!!o.seen || (isPt({k:k}) && !!ui.chatOpen)};   /* v53: o lembrete vem em português: com a conversa aberta, já foi visto */
+  if(o.ev) m.ev = o.ev;   /* v77: lagartixa ou mosca: o bichinho aparece quando você traduzir esta mensagem */
   state.chat.push(m);
   if(state.chat.length > CHAT_MAX) state.chat.splice(0, state.chat.length - CHAT_MAX);
   if(!o.noSave) persist();
@@ -6930,6 +7116,7 @@ function seeMsg(id, btn){
     delete ui.trHide[id];
     if(!m.seen){
       m.seen = true;
+      if(m.ev && !m.evd){ m.evd = 1; bugStart(m.ev, Date.now()); }   /* v77: só depois de ver (traduzir) é que o bichinho aparece */
       if(ui.synced) persist();
       var sn = li.querySelector('.msg-seen'); if(sn){ sn.classList.add('on'); sn.setAttribute('aria-label', 'Vista'); }
     }
@@ -7084,22 +7271,235 @@ function freeLines(now){
   add('copo', 'Caiu um copo da mesa. Não fui eu. Juro.');
   add('favorita', 'Você é a minha pessoa favorita. Não conta pro Yuki, tá?', {tone:'happy'});
   add('agua', 'Já bebeu água hoje? Eu já: três lambidinhas.');
+  /* v77: falas novas que o Diogo aprovou em 03/12 (a lista com os números está em frases-novas.md) */
+  FUN_LINES.forEach(function(x){ add(x[0], x[1], {tone:'happy'}); });
+  FORCE_LINES.forEach(function(x){ add(x[0], x[1]); });
+  var T = state.talk, k = curKeyOf(state), wd = parseKey(k).getDay(), foco = {label:'Focar', href:'#passeio'}, vh = {label:'Ver hábitos', href:'#habitos'};
+  if(owned('caixa') && T.one.indexOf('caixa') < 0) add('caixa', 'Ganhei uma caixa de papelão vazia. Melhor presente da minha vida.', {tone:'happy', pri:1, once:1});   /* logo depois de comprar a caixa, uma vez só */
+  if(owned('laser')) add('laser', 'Vi um pontinho vermelho na parede. Quase peguei! Ele é rápido demais.', {tone:'happy'});   /* só depois de comprar o laser */
+  /* lagartixa e mosca: raras (do 3º dia em diante e com 4 dias entre uma e outra); o bichinho só aparece depois que você traduz */
+  if(!state.bug && state.dayId >= BUG_DAY && now - (T.bt || 0) >= BUG_GAP){
+    add('lagartixa', BUG_LINE.lag, {tone:'happy', ev:'lag'});
+    add('mosca', BUG_LINE.mosca, {tone:'happy', ev:'mosca'});
+  }
+  /* com os hábitos da pessoa: o nome e o tempo de verdade */
+  var hs = state.habits.filter(function(h){ return h.since <= k; });
+  var todo = hs.filter(function(h){ return !h.ck && hOn(h, k) && !hDone(state, h, k) && hBefore(state, h, k) < h.wk; });
+  if(todo.length){
+    var h1 = pick(todo);
+    add('hmin', 'Mesmo que seja ' + h1.n + ' por ' + falaMin(h1.min) + ', eu já vou ficar muito feliz por você.', {tone:'happy', a:vh});
+    if(h1.min < 60) add('hfesta', h1.min + ' minutinhos de ' + h1.n + ' hoje e eu faço festa. Combinado?', {tone:'happy', a:vh});
+  }
+  var hd = hs.filter(function(h){ return hDone(state, h, k); });
+  if(hd.length) add('hfeito', 'Você já fez ' + pick(hd).n + ' hoje! Vou contar pra todo mundo do telhado.', {tone:'happy'});
+  var hc = hs.filter(function(h){ return h.ck && hOn(h, k) && !hDone(state, h, k) && hBefore(state, h, k) < h.wk; });
+  if(hc.length) add('hmarca', pick(hc).n + ' hoje? É só tocar em Fiz hoje, e eu comemoro.', {tone:'happy', a:vh});
+  var fm = focMin(k);
+  if(fm >= 20) add('focou', 'Você já focou ' + falaMin(fm) + ' hoje. Andei tudo isso do seu lado. Minhas patinhas agradecem.', {tone:'happy'});
+  /* pelo dia da semana (o dia do app, que pode virar depois da meia-noite) e de noitinha */
+  if(hr >= 6 && hr < 20){
+    if(wd === 1) add('segunda', 'Segunda-feira de novo? Começa a semana com um foquinho, que o resto vai.', {a:foco});
+    if(wd === 5) add('sexta', 'Sextou! Um foquinho rápido antes, e depois a gente descansa sem culpa.', {tone:'happy', a:foco});
+    if(wd === 6 || wd === 0) add('fimsemana', 'Fim de semana! Dá pra estudar um pouquinho e ainda deitar no sol.', {tone:'happy'});
+  }
+  if(hr >= 19 && hr < 23) add('noitinha', 'Já é noite. Um último foquinho curto e depois cama, combinado?', {a:foco});
   return out;
 }
+/* v77: falas aprovadas pelo Diogo (números de frases-novas.md). As que ele pediu para melhorar (22, 23, 41, 44) só entram depois que ele aprovar o texto novo */
+var FUN_LINES = [
+  ['corrida', 'Corri pela casa às 3 da manhã sem motivo nenhum. Foi incrível. Recomendo.'],              /* 3 */
+  ['bonito', 'O Yuki disse que é o gato mais bonito do telhado. Ri tanto que fiquei com soluço.'],       /* 8 */
+  ['rabo', 'Tentei pegar o meu rabo de novo. Ele fugiu. Um dia eu pego.'],                              /* 9 */
+  ['parede', 'Fiquei 20 minutos olhando para a parede. Tava pensando na vida. Ou em peixe. Não lembro.'], /* 10 */
+  ['gotinhas', 'Choveu, e eu vi as gotinhas apostando corrida no vidro. A da esquerda ganhou.'],         /* 11 */
+  ['espelho', 'Tem uma gata igualzinha a mim no espelho. Ela me imita em tudo. Que folgada.'],           /* 14 */
+  ['armario', 'Aprendi a abrir a porta do armário. Ninguém mais está seguro nesta casa.'],               /* 15 */
+  ['caneta', 'Derrubei uma caneta da mesa. Fez um barulhinho tão bom que derrubei mais três.'],          /* 16 */
+  ['raiosol', 'Achei um raio de sol no chão e deitei em cima. Melhor cochilo da semana.'],               /* 17 */
+  ['voz', 'Às vezes eu mio sozinha só pra ouvir a minha voz. Que voz linda.'],                           /* 24 */
+  ['desconto', 'Pedi desconto pro Yuki. Ele riu da minha cara. Fiquei ofendida.'],                       /* 27 */
+  ['saco', 'Entrei no saco de pão e não conseguia sair. Não conta pra ninguém.'],                        /* 30 */
+  ['chovia', 'Sonhei que chovia ração. Acordei lambendo o travesseiro.'],                                /* 32 */
+  ['deboche', 'Um passarinho pousou na janela e me olhou com deboche. Ele vai ver só.'],                 /* 33 */
+  ['paozinho', 'Amassei pãozinho no tapete a manhã toda. Ficou fofinho. De nada.'],                      /* 34, no tapete (ela não sobe na cama) */
+  ['vizinho', 'O cachorro do vizinho latiu pra mim. Eu só encarei. Ele sentou, abaixou a orelha e ficou quietinho. Agora ele me obedece.']   /* 22, texto novo aprovado na v80 */
+];
+var FORCE_LINES = [
+  ['rabo2', 'Eu acredito em você. E olha que eu desconfio até do meu próprio rabo.'],                   /* 44, texto novo aprovado na v80 */
+  ['pouquinho', 'Um pouquinho todo dia vira muito. Eu sei porque eu como assim.'],                       /* 37 */
+  ['facil', 'Tá difícil? Começa pelo mais fácil. Eu sempre começo pelo peixe.'],                         /* 38 */
+  ['errar', 'Errar faz parte. Eu erro o pulo no sofá toda semana e continuo pulando.'],                  /* 39 */
+  ['pedacinho', 'Não precisa estudar tudo hoje. Só um pedacinho. Eu fico do seu lado.'],                 /* 40 */
+  ['cinco', 'Bateu a preguiça? Faz só 5 minutos. Depois você decide se continua.'],                      /* 43 */
+  ['cansaco', 'Bateu o cansaço? Respira fundo, bebe uma água e volta. Eu espero.'],                      /* 46 */
+  ['nasce', 'Ninguém nasce sabendo. Eu nem sabia abrir o armário, e olha eu agora.'],                    /* 47 */
+  ['feito', 'Hoje vale mais feito do que perfeito.'],                                                     /* 48 */
+  ['cacar', 'Focar é igual caçar: paciência, atenção e um pulo na hora certa.'],                         /* 49 */
+  ['descansar', 'Descansar também conta. Mas primeiro um foquinho, combinado?']                          /* 50 */
+];
+var BUG_LINE = {
+  lag:'Tinha uma lagartixa na parede. A gente se encarou por meia hora. Mas ela fugiu. Eu não consegui pegar.',   /* 1, texto do Diogo */
+  mosca:'Tem uma mosca em casa. Tô caçando ela desde cedo. Ela é muito boa nisso.'                                 /* 18 */
+};
+function falaMin(m){ var h = Math.floor(m / 60), r = m % 60; return h ? (h === 1 ? '1 hora' : h + ' horas') + (r ? ' e ' + r + (r === 1 ? ' minuto' : ' minutos') : '') : m + (m === 1 ? ' minuto' : ' minutos'); }   /* do jeito que se fala: 1 hora e 30 minutos */
 function freeTalk(now){
   var T0 = state.talk, today = dkey(now);
-  if(T0.k !== today) state.talk = T0 = {k:today, n:0, ids:T0.ids.slice(-6)};
+  if(T0.k !== today){ T0.k = today; T0.n = 0; }   /* v77: as últimas falas continuam lembradas de um dia para o outro */
   if(T0.n >= TALK_MAX) return false;
-  var all = freeLines(now), fresh = all.filter(function(l){ return T0.ids.indexOf(l.id) < 0; });
-  var l = pick(fresh.length ? fresh : all);
-  T0.n++; T0.ids.push(l.id);
-  if(T0.ids.length > 12) T0.ids.splice(0, T0.ids.length - 12);
-  chatPush(l.o.tone === 'need' ? 'need' : l.o.tone === 'sad' ? 'sad' : 'ev', l.tr, {tone:l.o.tone || 'ev', a:l.o.a});
+  var all = freeLines(now), pri = all.filter(function(l){ return l.o.pri; }), fresh = all.filter(function(l){ return T0.ids.indexOf(l.id) < 0; });
+  var l = pri.length ? pri[0] : pick(fresh.length ? fresh : all);
+  T0.n++;
+  T0.ids = T0.ids.filter(function(x){ return x !== l.id; }); T0.ids.push(l.id);
+  if(T0.ids.length > TALK_MEM) T0.ids.splice(0, T0.ids.length - TALK_MEM);
+  if(l.o.once && T0.one.indexOf(l.id) < 0) T0.one.push(l.id);
+  if(l.o.ev) T0.bt = now;
+  chatPush(l.o.tone === 'need' ? 'need' : l.o.tone === 'sad' ? 'sad' : 'ev', l.tr, {tone:l.o.tone || 'ev', a:l.o.a, ev:l.o.ev});
   return true;
+}
+
+/* ---------- v77: lagartixa e mosca (pedido do Diogo) ----------
+   Vêm das falas 1 e 18 e só aparecem depois que a pessoa traduz a mensagem.
+   Lagartixa: num cômodo diferente do que você estava (ela fugiu da Michonne); quando você entra lá, a Michonne fica olhando para ela.
+   Mosca: zanza pela casa toda (quarto, cozinha e brinquedos): voa, pousa, voa de novo, e os olhos dela vão atrás.
+   Tocar: +20 moedas e o bichinho vai embora. Sem toque, some em 24 h. Nunca fica em cima dela, das peças da parede, do título ou do botão Brincar */
+var BUG = {sig:'', flyT:0, wingT:0, slideT:0, flyOn:false};
+function bugStart(k, now){
+  state.bug = {k:k, at:now, r:pick([0, 1, 2].filter(function(i){ return i !== (ui.room || 0); })), sd:Math.floor(Math.random() * 9973)};
+  ui.bugBye = null; BUG.sig = '';
+  renderBug();
+}
+function bugVis(now){   /* que bichinho aparece agora na cena ('' = nenhum) */
+  var B = state.bug, loc = $('scene').getAttribute('data-loc');
+  if(!B) return '';
+  if(now - B.at > BUG_TTL){ state.bug = null; if(ui.synced) persist(); return ''; }
+  if(state.dead || state.walk || !state.began || ui.prev) return '';
+  if(B.k === 'lag') return loc === ROOM_LOC[B.r] ? 'lag' : '';
+  return /^(room|cozinha|brinq)$/.test(loc) ? 'mosca' : '';
+}
+function bugBox(sc, catPad){   /* o pedaço da parede que aparece na tela (em unidades da cena) e o que o bichinho não pode cobrir */
+  var sr = sc.getBoundingClientRect(), W = sr.width, H = sr.height, loc = sc.getAttribute('data-loc');
+  if(W < 40 || H < 40) return null;
+  var k = Math.max(W / 300, H / 500), X0 = 180 - W / k / 2, Y0 = 270 - H / k;   /* viewBox 30 -230 300 500, "xMidYMax slice" */
+  var map = function(r, p){ return [X0 + (r.left - sr.left) / k - p, Y0 + (r.top - sr.top) / k - p, X0 + (r.right - sr.left) / k + p, Y0 + (r.bottom - sr.top) / k + p]; };
+  var no = [], add = function(el, p){ var r = el && el.getBoundingClientRect(); if(r && r.width > 1 && r.height > 1) no.push(map(r, p)); };
+  add(sc.querySelector('.cat'), catPad === undefined ? 16 : catPad);   /* 16: cobre também a cabeça inclinada, olhando o bichinho */
+  if(loc === 'room') [].forEach.call(sc.querySelectorAll('.bg-room .it'), function(e){ add(e, 6); });   /* janela, quadro, relógio, lustre… */
+  if(loc === 'cozinha') no.push([0, -50, 152, 216], [212, -52, 322, 50]);   /* armários, azulejos, balcão e a janela */
+  if(loc === 'brinq'){ add(sc.querySelector('.brinq-toys'), 8); var tm = $('toyMore'); if(tm && !tm.hidden) add(tm, 8); }
+  add(document.querySelector('.plate'), 6); add($('jrInd'), 6);   /* em cima: o nome dela e o gatinho da viagem */
+  /* nas beiradas, 14 px de folga; embaixo, o rodapé da parede */
+  return {map:map, no:no, x0:X0 + 14 / k, x1:X0 + (W - 14) / k, y0:Y0 + 12 / k, y1:Math.min(196, Y0 + (H - 20) / k)};
+}
+function bugFree(bx, e, sd){   /* um ponto livre da parede, sorteado (sd) entre todos os que cabem; e = quanto o desenho ocupa para [esquerda, cima, direita, baixo] */
+  var c = bugSpots(bx, e);
+  return c.length ? c[sd % c.length] : null;
+}
+function bugSpots(bx, e){
+  var c = [], x, y, i, n, ok;
+  for(y = bx.y0 + e[1]; y <= bx.y1 - e[3]; y += 8){
+    for(x = bx.x0 + e[0]; x <= bx.x1 - e[2]; x += 8){
+      ok = true;
+      for(i = 0; i < bx.no.length && ok; i++){ n = bx.no[i]; if(x + e[2] > n[0] && x - e[0] < n[2] && y + e[3] > n[1] && y - e[1] < n[3]) ok = false; }
+      if(ok) c.push({x:x, y:y});
+    }
+  }
+  return c;
+}
+/* a lagartixa de cabeça para cima (até 30° torta) ou, se a parede que aparece for baixa, de lado; e = o que o desenho ocupa em volta do ponto */
+var LAG_POSE = [{a:0, d:30, e:[18, 20, 18, 34]}, {a:90, d:12, e:[34, 15, 19, 15]}, {a:-90, d:12, e:[19, 15, 34, 15]}];
+function catLook(sc, bx, p){   /* as pupilas dela vão para o bichinho, e a cabeça inclina um pouco para aquele lado; p = null volta ao normal */
+  var tx = '', side = '';
+  if(p && bx){
+    var e = sc.querySelector('.cat .e-base'), r = e && e.getBoundingClientRect();
+    if(r && r.width){
+      var c = bx.map(r, 0), dx = p.x - (c[0] + c[2]) / 2, dy = p.y - (c[1] + c[3]) / 2, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      tx = 'translate(' + (dx / d * 3.2).toFixed(2) + 'px,' + (dy / d * 2.6).toFixed(2) + 'px)';
+      side = dx / d < -0.3 ? 'l' : dx / d > 0.3 ? 'r' : '';
+    }
+  }
+  [].forEach.call(sc.querySelectorAll('.cat .e-base .f-pup'), function(u){ if(u.style.transform !== tx) u.style.transform = tx; });
+  if(sc.getAttribute('data-look') !== side) sc.setAttribute('data-look', side);
+}
+function placeLag(sc){
+  var B = state.bug, g = $('bugLag'), bx = bugBox(sc), p = null, ps = null, pads = [16, 14], j, c, side;
+  if(!bx || !B) return;
+  /* primeiro em pé; sem lugar, de lado; ainda sem lugar, um pouco mais perto dela (14 ainda deixa a cabeça inclinar sem encostar) */
+  for(j = 0; j < pads.length && !p; j++){
+    if(j) bx = bugBox(sc, pads[j]);
+    c = bugSpots(bx, LAG_POSE[0].e);
+    if(c.length){ ps = LAG_POSE[0]; p = c[B.sd % c.length]; break; }
+    side = [];
+    [1, 2].forEach(function(q){ bugSpots(bx, LAG_POSE[q].e).forEach(function(s){ side.push({s:s, q:q}); }); });
+    if(side.length){ c = side[B.sd % side.length]; ps = LAG_POSE[c.q]; p = c.s; }
+  }
+  g.classList.toggle('gone', !p);
+  if(!p){ catLook(sc, null, null); return; }   /* tela baixa demais: ela espera escondida até aparecer parede */
+  var e = ps.e, a = ps.a + (B.sd * 37) % (2 * ps.d + 1) - ps.d, hr = g.querySelector('.bug-hit');
+  g.querySelector('.lag-pos').setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
+  g.querySelector('.lag-rot').setAttribute('transform', 'rotate(' + a + ')');
+  /* a área de toque não gira: cobre o desenho com 4 de folga */
+  hr.setAttribute('x', -e[0] - 4); hr.setAttribute('y', -e[1] - 4); hr.setAttribute('width', e[0] + e[2] + 8); hr.setAttribute('height', e[1] + e[3] + 8);
+  catLook(sc, bx, p);
+}
+function flyGo(first){   /* a mosca voa até um ponto livre, pousa um pouco e voa de novo */
+  clearTimeout(BUG.flyT);
+  var sc = $('scene'), g = $('bugFly');
+  if(sc.getAttribute('data-bug') !== 'mosca' || g.classList.contains('bye')) return;
+  var bx = bugBox(sc);
+  if(!bx){ BUG.flyT = setTimeout(flyGo, 1500); return; }
+  /* FE: a área de toque inteira (raio 20) fica longe dela e das coisas; o 10 de folga ainda deixa a cabeça inclinar sem encostar */
+  var FE = [20, 20, 20, 20], sd = Math.floor(Math.random() * 9973), p = bugFree(bx, FE, sd) || bugFree(bugBox(sc, 10), FE, sd), gone = g.classList.contains('gone');
+  g.classList.toggle('gone', !p);
+  if(!p){ catLook(sc, null, null); BUG.flyT = setTimeout(flyGo, 1500); return; }   /* nenhum lugar livre agora: ela some e tenta de novo daqui a pouco */
+  var pos = g.querySelector('.fly-pos'), still = first || gone || reduce || document.hidden;
+  if(still) pos.style.transition = 'none';
+  pos.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)';
+  if(still){ void pos.getBoundingClientRect(); pos.style.transition = ''; }
+  else{ g.classList.add('flying'); clearTimeout(BUG.wingT); BUG.wingT = setTimeout(function(){ g.classList.remove('flying'); }, 820); }
+  catLook(sc, bx, p);
+  if(!reduce) BUG.flyT = setTimeout(flyGo, (still ? 1400 : 820) + (Math.random() < .6 ? 600 + Math.random() * 2600 : 150));
+}
+function renderBug(){
+  var sc = $('scene'), now = Date.now(), bye = ui.bugBye && now < ui.bugBye.t ? ui.bugBye.k : '';
+  var v = bye || bugVis(now), fly = $('bugFly');
+  var sig = v + ':' + bye + ':' + sc.getAttribute('data-loc') + ':' + innerWidth + 'x' + innerHeight + ':' + (state.bug ? state.bug.at : 0);
+  if(sig === BUG.sig) return;
+  /* trocando de cômodo, a cena desliza: espera ela parar para medir a parede */
+  if(v && !bye && sc.getAnimations && sc.getAnimations().some(function(an){ return an.playState === 'running'; })){ clearTimeout(BUG.slideT); BUG.slideT = setTimeout(renderBug, 360); return; }
+  BUG.sig = sig;
+  $('bugLag').classList.toggle('bye', bye === 'lag');
+  fly.classList.toggle('bye', bye === 'mosca');
+  if(bye) fly.classList.remove('flying');
+  if(sc.getAttribute('data-bug') !== v) sc.setAttribute('data-bug', v);
+  if(v === 'lag' && !bye) placeLag(sc);
+  if(v === 'mosca' && !bye){ BUG.flyOn = true; flyGo(true); }
+  if(v !== 'mosca'){ BUG.flyOn = false; clearTimeout(BUG.flyT); }
+  if(!v) catLook(sc, null, null);
+}
+function bugGuard(){   /* a cada segundo: se ela se mexeu (comer, brincar, deitar) e ficou embaixo do bichinho, ele sai dali */
+  var sc = $('scene'), v = sc.getAttribute('data-bug'), g = v === 'lag' ? $('bugLag') : v === 'mosca' ? $('bugFly') : null;
+  if(!g || /\b(bye|flying)\b/.test(g.getAttribute('class'))) return;
+  if(g.classList.contains('gone')){ if(v === 'lag') placeLag(sc); return; }   /* a lagartixa escondida tenta voltar (a mosca já tenta sozinha) */
+  var h = g.querySelector('.bug-hit').getBoundingClientRect(), c = sc.querySelector('.cat').getBoundingClientRect();
+  if(!h.width || !c.width || h.left >= c.right || h.right <= c.left || h.top >= c.bottom || h.bottom <= c.top) return;
+  if(v === 'mosca') flyGo(); else placeLag(sc);
+}
+function bugTap(){   /* tocou no bichinho: +20 moedas (voam de onde você tocou) e ele vai embora */
+  var B = state.bug, now = Date.now();
+  if(!B || (ui.bugBye && now < ui.bugBye.t)) return;
+  state.bug = null;
+  ui.bugBye = {k:B.k, t:now + 700};
+  state.moedas = Math.min(999999, state.moedas + BUG_COINS);
+  persist();
+  flyGain(0, BUG_COINS);
+  BUG.sig = ''; renderBug();
+  setTimeout(function(){ ui.bugBye = null; BUG.sig = ''; renderBug(); }, 720);
+  renderAll();
+  toast(B.k === 'lag' ? 'Você achou a lagartixa: +' + BUG_COINS + ' moedas!' : 'Você espantou a mosca: +' + BUG_COINS + ' moedas!');
 }
 function missYou(){   /* voltou depois de muito tempo: ela diz que sentiu saudade */
   var tr = ui.awayMs >= 24 * HOUR ? pick(['Você sumiu! Tava morrendo de saudade…', 'Achei que você tinha me esquecido! Que saudade!'])
-    : pick(['Que bom que você voltou! Tava com saudade.', 'Você voltou! Fiquei te esperando aqui na janela.', 'Oba, você chegou! Eu tava contando os minutos.']);
+    : pick(['Que bom que você voltou! Tava com saudade.', 'Você voltou! Fiquei te esperando aqui na porta.', 'Oba, você chegou! Eu tava contando os minutos.']);
   chatPush('happy', tr, {tone:'happy'});
   sayHome('Você voltou! Prrr…');
 }
@@ -7507,6 +7907,7 @@ function renderPet(now){
       : (falta === 1 ? 'Falta 1 ponto' : 'Faltam ' + falta + ' pontos') + ' hoje para ela voltar. Missões, hábitos e foco contam.');
   }
   refreshCare(now, cc);
+  renderBug();   /* v77: lagartixa e mosca */
 }
 
 /* ---------- o dia (termina à meia-noite) ---------- */
@@ -7707,43 +8108,39 @@ function hintSync(sel){ var h = sel && $(sel.id + 'H'); if(h) h.textContent = hi
 var OLD_STEP = 'Abrir o material e começar por 2 minutos.';
 var GEN_STEP = 'Comece por só 2 minutos, do jeito mais fácil.';
 /* editar: lapisinho no canto do painel; o formulário abre logo abaixo dele */
-/* v59 (P24): matéria ou área da missão (opcional): as que você já usou em provas e missões, algumas áreas comuns e "Outro" para escrever */
+/* v59 (P24): matérias guardadas; desde a v78 servem só às Provas (a missão não pede mais matéria nem área) */
 var AREAS = ['Estudos', 'Leitura', 'Trabalho', 'Projeto', 'Casa', 'Saúde', 'Exercício'];
 function isArea(x){ return AREAS.some(function(a){ return nrm(a) === nrm(x); }); }
 function matMine(val){   /* v63: as suas matérias ficam guardadas (antes sumiam quando a missão saía da lista) */
-  var out = [], add = function(x){ x = String(x || '').trim(); if(x && !isArea(x) && !out.some(function(y){ return nrm(y) === nrm(x); })) out.push(x); };
+  var hid = (state.matHide || []).map(nrm);
+  var out = [], add = function(x){ x = String(x || '').trim(); if(x && !isArea(x) && hid.indexOf(nrm(x)) < 0 && !out.some(function(y){ return nrm(y) === nrm(x); })) out.push(x); };
   add(val);
   state.mats.forEach(add);
   pvMats().forEach(add);
   state.missions.slice().reverse().forEach(function(m){ add(m.mat); });
   return out.slice(0, 8);
 }
-function matList(val){ return matMine(val).concat(AREAS); }
 function matUse(x){   /* usou: vai para o começo da lista */
   x = String(x || '').trim().slice(0, 40);
   if(!x || isArea(x)) return;
   state.mats = [x].concat(state.mats.filter(function(y){ return nrm(y) !== nrm(x); })).slice(0, 12);
+  state.matHide = (state.matHide || []).filter(function(y){ return nrm(y) !== nrm(x); });
 }
-function matFields(pre, val){
-  /* v63: duas fileiras: as suas matérias (com + Nova, para escrever) e as áreas */
-  var chip = function(x){ return '<button type="button" data-act="mat-chip" data-id="' + pre + '" data-v="' + esc(x) + '" aria-pressed="' + (!!val && nrm(x) === nrm(val)) + '">' + esc(x) + '</button>'; };
-  return '<p class="f-l" id="' + pre + 'Ml">Matéria ou área <span class="f-opt">(opcional)</span></p><div class="mat-g" id="' + pre + 'Mc" role="group" aria-labelledby="' + pre + 'Ml">' +
-    '<p class="mat-h">Matérias</p><div class="pv-chips">' + matMine(val).map(chip).join('') +
-    '<button type="button" data-act="mat-other" data-id="' + pre + '" aria-pressed="false" aria-expanded="false" aria-controls="' + pre + 'Mo">+ Nova</button></div>' +
-    '<p class="mat-h">Áreas</p><div class="pv-chips">' + AREAS.map(chip).join('') + '</div></div>' +
-    '<input type="text" id="' + pre + 'Mo" maxlength="40" placeholder="Escreva a matéria" aria-label="Escreva a matéria" hidden>';
+var MAT_CHIPS = 6;   /* v81f: no cadastro da prova, no máximo 6 matérias à vista, cada uma com um x para tirar da lista */
+function pvChipsSync(){
+  var mats = matMine('');
+  $('pfMatList').innerHTML = mats.map(function(m){ return '<option value="' + esc(m) + '">'; }).join('');
+  $('pfChips').innerHTML = mats.slice(0, MAT_CHIPS).map(function(m){
+    return '<span class="pv-chip"><button type="button" data-act="pv-chip" data-id="' + esc(m) + '">' + esc(m) + '</button>' +
+      '<button type="button" class="pv-x" data-act="pv-chip-x" data-id="' + esc(m) + '" aria-label="Tirar ' + esc(m) + ' da lista" title="Tirar da lista">×</button></span>';
+  }).join('');
+  $('pfChips').hidden = !mats.length;
+  return mats;
 }
-function matOther(pre){ return $(pre + 'Mc').querySelector('[data-act="mat-other"]').getAttribute('aria-pressed') === 'true'; }
-function matRead(pre){
-  if(matOther(pre)){ var v = $(pre + 'Mo').value.trim().replace(/\s+/g, ' ').slice(0, 40), same = matList().filter(function(x){ return nrm(x) === nrm(v); })[0]; return same || v; }
-  var c = $(pre + 'Mc').querySelector('[data-act="mat-chip"][aria-pressed="true"]');
-  return c ? c.getAttribute('data-v') : '';
-}
-function matErr(pre){ return matOther(pre) && !$(pre + 'Mo').value.trim() ? [[$(pre + 'Mo'), 'Escreva a matéria, ou toque em + Nova de novo para tirar.']] : []; }
+function misPv(m){ return m.mat ? pvOpen().filter(function(x){ return nrm(x.mat) === nrm(m.mat); })[0] || null : null; }   /* v78: a missão só mostra a matéria quando tem prova ou entrega aberta dela; a de antes fica guardada, sem aparecer */
 function editHTML(m){
   if(!ui.keep['edit:' + m.id]) return '';
   return '<form class="eform" id="ef-' + m.id + '" data-id="' + m.id + '" autocomplete="off" novalidate>' +
-    '<div class="mat-box">' + matFields('em-' + m.id, m.mat) + '</div>' +
     '<label for="et-' + m.id + '">Nome ' + REQ + '</label><input type="text" id="et-' + m.id + '" maxlength="70" value="' + esc(m.t) + '" required>' +
     '<label for="es-' + m.id + '">Primeiro passo (opcional)</label><input type="text" id="es-' + m.id + '" maxlength="90" value="' + esc(m.st || '') + '" placeholder="' + esc(GEN_STEP) + '">' +
     '<label for="el-' + m.id + '">Importância</label><select id="el-' + m.id + '" data-hint="lv" aria-describedby="el-' + m.id + 'H">' + levelOpts(m.lv) + '</select>' + hintHTML('lv', 'el-' + m.id, m.lv) +
@@ -7754,7 +8151,7 @@ function editHTML(m){
 function toolBtn(ico, label, attrs, on){ return '<button type="button" class="h-tool' + (ico === 'trash' ? ' h-trash' : '') + (on ? ' on' : '') + '" ' + attrs + '><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-' + ico + '"/></svg>' + label + '</button>'; }
 function panelHTML(m){
   var first = !!m.first, f = fd(m), p = pts(m), ed = !!ui.keep['edit:' + m.id];
-  var mpv = m.mat && !m.done ? pvOpen().filter(function(x){ return nrm(x.mat) === nrm(m.mat); })[0] : null;   /* v59 (P24): tem prova da mesma matéria: dá para focar nela daqui */
+  var mpv = m.done ? null : misPv(m);   /* v59 (P24): tem prova da mesma matéria: dá para focar nela daqui */
   var h = '<div class="panel" id="p-' + m.id + '">' + (m.s ? '<p class="sub">' + esc(m.s) + '</p>' : '');
   if(m.done){
     h += '<div class="actions"><span class="okmsg">Missão cumprida. +' + p + ' pontos e +' + fmtCoins(mCoins(m)) + '.</span>' +
@@ -7793,7 +8190,7 @@ function rowHTML(m){
     '<button type="button" class="check" data-act="done" data-id="' + m.id + '" data-fk="done:' + m.id + '" aria-pressed="' + m.done + '" aria-label="Concluir: ' + esc(m.t) + '">' +
     '<span class="box"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check"/></svg></span></button>' +
     '<button type="button" class="row-title" data-act="open" data-id="' + m.id + '" data-fk="open:' + m.id + '" aria-expanded="' + open + '"' + (open ? ' aria-controls="p-' + m.id + '"' : '') + '>' +
-    '<span class="t">' + esc(m.t) + '</span>' + (m.mat ? '<span class="chip mat">' + esc(m.mat) + '</span>' : '') + '<span class="chip">' + LV[m.lv].n + '</span>' + pvMisChip(m) + (m.due ? '<span class="chip due">' + esc(m.due) + '</span>' : '') + '</button>' +
+    '<span class="t">' + esc(m.t) + '</span>' + (misPv(m) ? '<span class="chip mat">' + esc(m.mat) + '</span>' : '') + '<span class="chip">' + LV[m.lv].n + '</span>' + (m.due ? '<span class="chip due">' + esc(m.due) + '</span>' : '') + '</button>' +
     '<span class="pts"><b>' + p + '</b> pts</span></div>';
   if(open) h += panelHTML(m);
   return h + '</li>';
@@ -7822,7 +8219,7 @@ function fmtSecs(s){ var m = Math.floor(s / 60), r = s % 60; return m ? m + ' mi
 function foramTxt(m){ return m < 1 ? 'Foi menos de 1 min' : (m === 1 || m >= 60 && m < 120 ? 'Foi ' : 'Foram ') + fmtMin(m); }
 /* v57 (P15): dias do hábito. A quantidade sugere os dias; tocar nos dias acerta a quantidade; "Qualquer dia" = sem dia marcado */
 var WD = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'], WD_FULL = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
-var WD_SUG = {1:[3], 2:[2, 4], 3:[1, 3, 5], 4:[1, 2, 4, 5], 5:[1, 2, 3, 4, 5], 6:[1, 2, 3, 4, 5, 6], 7:[1, 2, 3, 4, 5, 6, 7]};
+var WD_SUG = {1:[1], 2:[1, 3], 3:[1, 3, 5], 4:[1, 2, 4, 5], 5:[1, 2, 3, 4, 5], 6:[1, 2, 3, 4, 5, 6], 7:[1, 2, 3, 4, 5, 6, 7]};   /* v81: 1 a 3 começam na segunda (pedido do Diogo: seg; seg e qua; seg, qua e sex) */
 function wkFields(pre, wk, days){
   var fix = !!(days && days.length), sel = fix ? days : [];   /* v63: os dias aparecem sempre; com "Qualquer dia" nenhum fica marcado, e tocar num dia já desliga ele (antes sumiam, e não dava para editar um hábito antigo) */
   return '<label for="' + pre + 'W">Dias por semana ' + REQ + '</label><input type="number" id="' + pre + 'W" data-wkn="' + pre + '" min="1" max="7" value="' + wk + '" inputmode="numeric" required>' +
@@ -7874,46 +8271,59 @@ function hEditHTML(h){
     (m > 0 ? '<button type="button" class="btn small" data-act="h-clear" data-id="' + h.id + '" data-fk="hclr:' + h.id + '">Zerar hoje</button>' : '') + '</div></form></div>';
   return out;
 }
+/* v77: o cartão do hábito fecha como o da missão (pedido do Diogo: "Python · Focar · 8 a 20 pontos").
+   Fechado: o nome (é um botão), Focar (ou Fiz hoje) e os pontos, com uma linha fininha do quanto já fez hoje.
+   Tocar no nome abre o resto: mínimo e máximo, a barra de hoje, os dias da semana, os avisos e Editar, Fiz sem cronômetro e Apagar.
+   Um aberto por vez (ui.hOpen), como nas missões */
 function hRowHTML(h, k){
   var m = hMin(state, h, k), done = hDone(state, h, k), wkN = hWeek(state, h, k);
-  var days = weekDays(k), on = hOn(h, k), dtx = hDaysTxt(h);
-  var sq = '<div class="h-week" role="img" aria-label="Semana: ' + wkN + ' de ' + h.wk + ' dias feitos' + (dtx ? '. Dias: ' + dtx : '') + '">';
-  days.forEach(function(d, i){
-    sq += '<span class="sq' + (hDone(state, h, d) ? ' on' : '') + (d === k ? ' today' : '') + (d > k ? ' fut' : '') + (hOn(h, d) ? '' : ' off') + '"><i>' + WD[i] + '</i></span>';
-  });
-  sq += '</div>';
-  if(h.ck){   /* v74: só marcar: sem barra de tempo e sem Focar; um toque marca o dia */
-    var hc = '<li class="hrow hrow-ck' + (done ? ' is-done' : '') + '"><div class="h-top"><span class="h-name">' + esc(h.n) + (on || done ? '' : '<span class="chip">hoje não</span>') + '</span>' +
-      '<span class="pts"><b>' + h.p1 + '</b> pts</span></div>' +
-      '<div class="h-meta">Só marcar que fez' + (done ? ' · <span class="h-stat">Feito hoje ✓</span>' : '') + '</div>' + sq +
-      '<div class="h-go-row"><button type="button" class="btn h-go' + (done ? '' : ' primary') + '" data-act="h-check" data-id="' + h.id + '" data-fk="hgo:' + h.id + '" aria-pressed="' + done + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>' + (done ? 'Feito hoje · desfazer' : 'Fiz hoje') + '</button></div>';
-    if(!done && hBefore(state, h, k) >= h.wk) hc += '<p class="hint">A meta da semana já foi batida: hoje não vale ponto.</p>';
-    else if(!done && !on) hc += '<p class="hint">Hoje não é um dos dias dele (' + esc(dtx) + '). Se fizer, conta para a semana.</p>';
-    return hc + hEditHTML(h) + '</li>';
+  var days = weekDays(k), on = hOn(h, k), dtx = hDaysTxt(h), open = ui.hOpen === h.id;
+  var F = state.foco, busy = fBusy(), mine = !h.ck && busy && F.habito === h.id;
+  var maxDone = !h.ck && m >= h.ideal, pct = h.ck ? 0 : Math.min(100, Math.round(100 * m / h.ideal)), minPct = h.ck ? 0 : Math.round(100 * h.min / h.ideal);
+  var stat = h.ck ? (done ? 'Feito hoje ✓' : '') : maxDone ? 'Máximo feito ✓' : done ? 'Mínimo feito ✓' : m > 0 ? 'Hoje: ' + fmtMin(m) : '';   /* o ✓ não fica sozinho na linha */
+  var chipT = h.ck ? (done ? 'Feito ✓' : '') : maxDone ? 'Máximo ✓' : done ? 'Mínimo ✓' : stat;   /* no cartão fechado, curto para caber na linha do nome */
+  var go, ico = function(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
+  if(h.ck){   /* v74: só marcar: um toque marca o dia */
+    go = '<button type="button" class="btn small h-go' + (done ? '' : ' primary') + '" data-act="h-check" data-id="' + h.id + '" data-fk="hgo:' + h.id + '" aria-pressed="' + done + '" aria-label="' + (done ? 'Feito hoje. Toque para desfazer: ' : 'Fiz hoje: ') + esc(h.n) + '">' + ico('check') + (done ? 'Feito' : 'Fiz hoje') + '</button>';
+  }else{   /* Focar: liga o foco com este hábito até o máximo do dia; no mínimo ela para e pergunta se continua */
+    var lbl = mine ? (F.fimEm ? 'Pausar' : 'Continuar') : maxDone ? 'Feito' : 'Focar';
+    go = '<button type="button" class="btn small h-go' + (mine && F.fimEm ? '' : ' primary') + (busy && !mine ? ' off' : '') + '" data-act="h-go" data-id="' + h.id + '" data-fk="hgo:' + h.id + '"' + (maxDone && !mine ? ' disabled' : '') +
+      ' aria-label="' + (mine ? (F.fimEm ? 'Pausar o foco: ' : 'Continuar o foco: ') : maxDone ? 'Máximo de hoje feito: ' : 'Focar: ') + esc(h.n) + '">' + ico(maxDone && !mine ? 'check' : 'walk') + lbl + '</button>';
   }
-  /* cartão simples: nome, mínimo e máximo, a barra de hoje (com a marca do mínimo), a semana e o botão Iniciar */
-  var maxDone = m >= h.ideal, pct = Math.min(100, Math.round(100 * m / h.ideal)), minPct = Math.round(100 * h.min / h.ideal);
-  var stat = maxDone ? 'Máximo feito ✓' : done ? 'Mínimo feito ✓' : m > 0 ? 'Hoje: ' + fmtMin(m) : '';
-  var h2 = '<li class="hrow' + (done ? ' is-done' : '') + '"><div class="h-top"><span class="h-name">' + esc(h.n) + (on || done ? '' : '<span class="chip">hoje não</span>') + '</span>' +
-    '<span class="pts"><b>' + h.p0 + '–' + h.p1 + '</b> pts</span></div>' +
-    '<div class="h-meta">Mínimo <b>' + fmtMin(h.min) + '</b> · Máximo <b>' + fmtMin(h.ideal) + '</b>' + (stat ? ' · <span class="h-stat">' + stat + '</span>' : '') + '</div>' +
-    '<div class="h-prog" role="img" aria-label="Hoje: ' + fmtMin(m) + ' de ' + fmtMin(h.ideal) + ' (mínimo ' + fmtMin(h.min) + ')"><i style="width:' + pct + '%"></i><b style="left:' + minPct + '%"></b></div>' + sq;
-  /* iniciar: liga o foco com este hábito até o máximo do dia; no mínimo ela para e pergunta se continua */
-  var F = state.foco, busy = fBusy(), mine = busy && F.habito === h.id;
-  var lbl = mine ? (F.fimEm ? 'Pausar o foco' : 'Continuar o foco') : maxDone ? 'Máximo de hoje feito ✓' : 'Focar';
-  h2 += '<div class="h-go-row"><button type="button" class="btn h-go' + (mine && F.fimEm ? '' : ' primary') + (busy && !mine ? ' off' : '') + '" data-act="h-go" data-id="' + h.id + '" data-fk="hgo:' + h.id + '"' + (maxDone && !mine ? ' disabled' : '') + '>' +
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-walk"/></svg>' + lbl + '</button>' +
-    (busy && !mine ? '<span class="hint">Já tem uma sessão de foco em andamento.</span>' : '') + '</div>';
-  if(!done && hBefore(state, h, k) >= h.wk) h2 += '<p class="hint">A meta da semana já foi batida: hoje não vale ponto, mas a viagem anda.</p>';
-  else if(!done && !on) h2 += '<p class="hint">Hoje não é um dos dias dele (' + esc(dtx) + '). Se fizer, conta para a semana.</p>';
-  return h2 + hEditHTML(h) + '</li>';
+  var out = '<li class="hrow' + (h.ck ? ' hrow-ck' : '') + (done ? ' is-done' : '') + (open ? ' is-open' : '') + '"><div class="h-head">' +
+    '<button type="button" class="h-title" data-act="h-open" data-id="' + h.id + '" data-fk="hopen:' + h.id + '" aria-expanded="' + open + '"' + (open ? ' aria-controls="hb-' + h.id + '"' : '') + '>' +
+    '<svg class="h-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>' +
+    '<span class="h-tt"><span class="h-name">' + esc(h.n) + '</span>' + (on || done ? '' : ' <span class="chip">hoje não</span>') + (chipT ? ' <span class="chip' + (done ? ' ok' : '') + '">' + chipT + '</span>' : '') +
+    '<span class="h-dots" aria-hidden="true">' + days.map(function(d){ var s = pState(h, d, k); return '<i class="d-' + s + (s === 'miss' && hWeek(state, h, d) >= h.wk ? ' comp' : '') + '"></i>'; }).join('') + '</span></span></button>' +   /* v80: pontinhos da semana (verde feito, vermelho não feito, amarelo justificado) */
+    '<span class="h-act"><span class="pts"><b>' + (h.ck ? h.p1 : h.p0 + '–' + h.p1) + '</b> pts</span>' + go + '</span></div>';   /* pontos à esquerda, botão na ponta direita (pedido do Diogo) */
+  if(!open) return out + (pct > 0 ? '<span class="h-line" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' : '') + '</li>';
+  /* v80: a semana volta a ser o calendariozinho do Planejamento: cada dia é um botão; tocar abre ali mesmo marcar, minutos ou justificar */
+  var hc = ui.hc && ui.hc.h === h.id && days.indexOf(ui.hc.d) >= 0 ? ui.hc : null;
+  var sq = '<div class="h-cal" role="group" aria-label="Semana: ' + wkN + ' de ' + h.wk + ' dias feitos' + (dtx ? '. Dias: ' + dtx : '') + '">' +
+    days.map(function(d, i){ return '<span class="h-cd"><i aria-hidden="true">' + WD[i] + '</i>' + pCell(h, d, k, 1) + '</span>'; }).join('') + '</div>' +
+    (hc ? pCardHTML(k, hc, 'hc') : '<p class="hint h-calh">Verde: feito · vermelho: não feito · J: justificado. Toque num dia para marcar ou justificar. <a href="#planejamento">Ver o mês</a></p>');
+  out += '<div class="h-body" id="hb-' + h.id + '">' + (h.ck
+    ? '<div class="h-meta">Só marcar que fez' + (done ? ' · <span class="h-stat">Feito hoje ✓</span> · para desfazer, toque em Feito' : '') + '</div>' + sq
+    : '<div class="h-meta">Mínimo <b>' + fmtMin(h.min) + '</b> · Máximo <b>' + fmtMin(h.ideal) + '</b>' + (stat ? ' · <span class="h-stat">' + stat + '</span>' : '') + '</div>' +
+      '<div class="h-prog" role="img" aria-label="Hoje: ' + fmtMin(m) + ' de ' + fmtMin(h.ideal) + ' (mínimo ' + fmtMin(h.min) + ')"><i style="width:' + pct + '%"></i><b style="left:' + minPct + '%"></b></div>' + sq);
+  if(busy && !mine && !h.ck) out += '<p class="hint">Já tem uma sessão de foco em andamento.</p>';
+  if(!done && hBefore(state, h, k) >= h.wk) out += '<p class="hint">A meta da semana já foi batida: hoje não vale ponto' + (h.ck ? '.' : ', mas a viagem anda.') + '</p>';
+  else if(!done && !on) out += '<p class="hint">Hoje não é um dos dias dele (' + esc(dtx) + '). Se fizer, conta para a semana.</p>';
+  return out + hEditHTML(h) + '</div></li>';
 }
+/* v80: os hábitos ficam em dois grupos, como as fases das missões: Com tempo e Só marcar (pedido do Diogo) */
 function renderHabits(cc){
   var k = curKeyOf(state), h = '';
-  state.habits.forEach(function(x){ h += hRowHTML(x, k); });
+  [[0, 'Com tempo', 'com o cronômetro'], [1, 'Só marcar', 'é só marcar que fez']].forEach(function(g){
+    var list = state.habits.filter(function(x){ return !!x.ck === !!g[0]; });
+    if(!list.length) return;
+    var dn = list.filter(function(x){ return hDone(state, x, k); }).length;
+    h += '<div class="phase hgrp"><div class="phase-head"><h3>' + g[1] + ' <span class="ph-when">' + g[2] + '</span></h3><span class="count">' + dn + '/' + list.length + '</span></div>' +
+      '<ul class="rows hrows">' + list.map(function(x){ return hRowHTML(x, k); }).join('') + '</ul></div>';
+  });
   if(!state.habits.length){
-    h = '<li class="empty hempty"><p class="hint">Nenhum hábito ainda. Hábito é o que se repete na semana, como Python 5 vezes. Cadastre uma vez e a semana e o mês se contam sozinhos.</p>' +
-      '<button type="button" class="btn small primary" data-act="new-open" data-id="h" data-fk="hsug">Criar meu primeiro hábito</button></li>';
+    h = '<ul class="rows hrows"><li class="empty hempty"><p class="hint">Nenhum hábito ainda. Hábito é o que se repete na semana, como Python 5 vezes. Cadastre uma vez e a semana e o mês se contam sozinhos.</p>' +
+      '<button type="button" class="btn small primary" data-act="new-open" data-id="h" data-fk="hsug">Criar meu primeiro hábito</button></li></ul>';
   }
   $('hBoard').innerHTML = h;
   $('hCount').textContent = state.habits.length ? cc.hn ? cc.hd + ' de ' + cc.hn + ' feitos hoje' : 'nenhum para hoje' : '';
@@ -7933,26 +8343,27 @@ function pState(h, d, tk){
   return 'miss';
 }
 function dLabel(d){ var x = parseKey(d); return DSEM[x.getDay()] + ' ' + p2(x.getDate()) + '/' + p2(x.getMonth() + 1); }
-function pCardHTML(tk){
-  var c = ui.pc, h = c && hById(c.h);
+function pCardHTML(tk, c, pre){   /* v80: também abre dentro do cartão do hábito (pre 'hc', com ui.hc) */
+  c = c || ui.pc; pre = pre || 'pm';
+  var h = c && hById(c.h), hc = pre === 'hc';
   if(!h || !c.d) return '';
   var d = c.d, st = pState(h, d, tk), m = hMin(state, h, d), j = hJust(state, h.id, d), wkN = hWeek(state, h, d);
   var jOthers = hJustWeek(state, h.id, d, d), jN = jOthers + (j ? 1 : 0);
-  var stTxt = st === 'done' ? (h.ck ? 'Feito.' : 'Feito: ' + fmtMin(m)) : st === 'just' ? 'Ausência justificada' : st === 'off' ? 'Não é um dos dias dele (' + esc(hDaysTxt(h)) + ').' + (d > tk ? '' : ' Se fizer, conta para a semana.') : st === 'free' ? 'Não feito, mas este hábito não tem dia marcado: não é falta.' : st === 'fut' ? 'Este dia ainda não chegou.' : st === 'pre' ? 'Antes de você começar este hábito, não conta como falta.' :
+  var stTxt = st === 'done' ? (h.ck ? 'Feito.' : 'Feito: ' + fmtMin(m)) : st === 'just' ? 'Ausência justificada.' : st === 'off' ? 'Não é um dos dias dele (' + esc(hDaysTxt(h)) + ').' + (d > tk ? '' : ' Se fizer, conta para a semana.') : st === 'free' ? 'Não feito, mas este hábito não tem dia marcado: não é falta.' : st === 'fut' ? 'Este dia ainda não chegou.' : st === 'pre' ? 'Antes de você começar este hábito, não conta como falta.' :
     st === 'today' ? 'Hoje, ainda em aberto.' : 'Não feito' + (wkN >= h.wk ? ', mas a semana já fechou a cota.' : '.');
   var o = '<div class="pcard" role="group" aria-label="' + esc(h.n) + ', ' + dLabel(d) + '"><div class="ph"><div><h3>' + esc(h.n) + ' · ' + dLabel(d) + '</h3>' +
     '<p class="hint">' + stTxt + ' Semana: ' + wkN + '/' + h.wk + ' feitos · justificadas ' + jN + '/2.</p></div>' +
-    '<button type="button" class="btn small" data-act="p-close" data-fk="pclose">Fechar</button></div>';
+    '<button type="button" class="btn small" data-act="' + (hc ? 'hc-close' : 'p-close') + '" data-fk="' + pre + 'close">Fechar</button></div>';
   if(d > tk) return o + '</div>';
   if(h.ck) o += '<div class="row2 pck"><button type="button" class="btn small' + (st === 'done' ? '' : ' primary') + '" data-act="p-ck" data-h="' + h.id + '" data-d="' + d + '">' + (st === 'done' ? 'Desmarcar este dia' : 'Marcar como feito') + '</button></div>';   /* v74 */
-  else o += '<form class="pminf" data-h="' + h.id + '" data-d="' + d + '" autocomplete="off" novalidate><label for="pm-min">Minutos neste dia (mínimo ' + fmtMin(h.min) + ')</label>' +
-    '<div class="row2"><input type="number" id="pm-min" min="0" max="720" inputmode="numeric" value="' + (m || '') + '" placeholder="minutos">' +
+  else o += '<form class="pminf" data-h="' + h.id + '" data-d="' + d + '" autocomplete="off" novalidate><label for="' + pre + '-min">Minutos neste dia (mínimo ' + fmtMin(h.min) + ')</label>' +
+    '<div class="row2"><input type="number" id="' + pre + '-min" min="0" max="720" inputmode="numeric" value="' + (m || '') + '" placeholder="minutos">' +
     '<button type="submit" class="btn small primary">Salvar minutos</button>' +
     (m ? '<button type="button" class="btn small" data-act="p-zero" data-h="' + h.id + '" data-d="' + d + '">Zerar</button>' : '') + '</div></form>';
   if(st !== 'done' && st !== 'pre' && st !== 'off'){
     var block = !j && jOthers >= 2;
-    o += '<form class="pjustf" data-h="' + h.id + '" data-d="' + d + '" autocomplete="off" novalidate><label for="pm-just">Justificar ausência: o motivo ' + REQ + '</label>' +
-      '<textarea id="pm-just" rows="2" maxlength="200" required' + (block ? ' disabled' : '') + ' placeholder="Ex.: fiquei doente">' + esc(j) + '</textarea>' +
+    o += '<form class="pjustf" data-h="' + h.id + '" data-d="' + d + '" autocomplete="off" novalidate><label for="' + pre + '-just">Justificar ausência: o motivo ' + REQ + '</label>' +
+      '<textarea id="' + pre + '-just" rows="2" maxlength="200" required' + (block ? ' disabled' : '') + ' placeholder="Ex.: fiquei doente">' + esc(j) + '</textarea>' +
       (block ? '<p class="hint">Você já usou as 2 justificativas desta semana para este hábito.</p>' : '') +
       '<div class="row2"><button type="submit" class="btn small"' + (block ? ' disabled' : '') + '>' + (j ? 'Atualizar justificativa' : 'Justificar ausência') + '</button>' +
       (j ? '<button type="button" class="btn small" data-act="p-unjust" data-h="' + h.id + '" data-d="' + d + '">Apagar justificativa</button>' : '') + '</div></form>';
@@ -7970,10 +8381,10 @@ function flMin(d){
 }
 function pfShort(m){ return m < 60 ? String(m) : Math.floor(m / 60) + 'h' + (m % 60 ? p2(m % 60) : ''); }   /* cabe no quadradinho: 45 · 1h · 1h30 */
 /* um quadrado do hábito (semana e mês) */
-function pCell(h, d, tk){
-  var st = pState(h, d, tk), comp = st === 'miss' && hWeek(state, h, d) >= h.wk, sel = ui.pc && ui.pc.h === h.id && ui.pc.d === d;
+function pCell(h, d, tk, inH){   /* inH: no cartão do hábito (v80) */
+  var c = inH ? ui.hc : ui.pc, st = pState(h, d, tk), comp = st === 'miss' && hWeek(state, h, d) >= h.wk, sel = c && c.h === h.id && c.d === d;
   var lbl = esc(h.n) + ', ' + dLabel(d) + ': ' + (st === 'done' ? 'feito' : st === 'just' ? 'ausência justificada' : st === 'off' ? 'fora dos dias escolhidos, não conta' : st === 'free' ? 'não feito, sem dia marcado' : st === 'fut' ? 'ainda por vir' : st === 'pre' ? 'antes de começar o hábito' : st === 'today' ? 'hoje, em aberto' : (comp ? 'não feito, semana compensada' : 'não feito'));
-  return '<button type="button" class="pc st-' + st + (comp ? ' comp' : '') + (sel ? ' sel' : '') + '" data-act="p-cell" data-h="' + h.id + '" data-d="' + d + '" data-fk="pc:' + h.id + ':' + d + '" aria-label="' + lbl + '" aria-pressed="' + (!!sel) + '">' +
+  return '<button type="button" class="pc st-' + st + (comp ? ' comp' : '') + (sel ? ' sel' : '') + '" data-act="' + (inH ? 'hc-cell' : 'p-cell') + '" data-h="' + h.id + '" data-d="' + d + '" data-fk="' + (inH ? 'hc:' : 'pc:') + h.id + ':' + d + '" aria-label="' + lbl + '" aria-pressed="' + (!!sel) + '">' +
     (st === 'done' ? '✓' : st === 'just' ? 'J' : st === 'miss' ? '×' : st === 'off' || st === 'free' ? '–' : '') + '</button>';
 }
 /* um quadrado de minutos de foco (não é botão) */
@@ -8828,6 +9239,7 @@ function buyItem(id){
   renderAll();
   toast('Comprou: ' + it.n + ' · −' + fmtCoins(price), UNDO_ACT);
   setSay(pick(['O Yuki embrulha a peça com cuidado.', 'Prrr. A Michonne adorou a compra.']));
+  if(id === 'caixa' && state.talk.one.indexOf('caixa') < 0) ui.talkAt = Date.now() + 60000;   /* v77: um minutinho depois ela conta no sino que ganhou a caixa */
 }
 function openCloset(id){   /* prêmio antigo de item: abre o quarto na gaveta certa */
   if(!$('modal').hidden) closeWheel();
@@ -8861,6 +9273,39 @@ function pvMinOf(p){ return minOf(p.sec); }
 function pvMetaOk(p){ return p.mh > 0 && pvMinOf(p) >= p.mh; }
 /* "2 h 15 min de 6 h" (com meta) ou "2 h 15 min estudados" (sem meta) */
 function pvSesTxt(p){ var m = pvMinOf(p); return p.mh ? fmtMin(m) + ' de ' + fmtMin(p.mh) : (m ? fmtMin(m) + ' estudados' : p.sec > 0 ? 'menos de 1 min estudado' : 'nada estudado ainda'); }
+/* v81: estudo por dia até a data (pedido do Diogo: parecido com o hábito, mas com prazo).
+   p.dm/p.dx = mínimo e máximo por dia, em minutos (0 = sem estudo por dia); p.s0 = primeiro dia; p.ds = segundos estudados em cada dia; p.pk = dia em que o Concluir deu os pontos (uma vez só) */
+function pvLast(p){ return p.k === 'entrega' ? p.d : addDays(p.d, -1); }   /* prova: até a véspera; entrega: até o dia */
+function pvDayIn(p, k){ return p.dm > 0 && !!p.s0 && k >= p.s0 && k <= pvLast(p); }   /* é um dia de estudo dela */
+function pvDayOn(p, k){ return !p.done && pvDayIn(p, k); }
+function pvNoDay(p, k){ return !(p.dm > 0) && k >= dkey(p.c) && k <= pvLast(p); }   /* v81e: sem tempo por dia, os dias em que o Focar dela dá pontos */
+function pvDayMin(p, k){ return minOf((p.ds && p.ds[k]) || 0); }
+function pvDayPts(p, m){ if(m < p.dm) return 0; var r = p.dx > p.dm ? Math.min(1, (m - p.dm) / (p.dx - p.dm)) : 1; return Math.round(PV_P0 + (PV_P1 - PV_P0) * r); }
+function pvTodayTxt(p){   /* no Focar: com estudo por dia, o de hoje; sem, o total */
+  var tk = curKeyOf(state), m;
+  if(!pvDayOn(p, tk)) return pvSesTxt(p);
+  m = pvDayMin(p, tk);
+  return m >= p.dx ? 'hoje: máximo cumprido' : m >= p.dm ? 'hoje: mínimo cumprido' : 'hoje ' + fmtMin(m) + ' de ' + fmtMin(p.dm);
+}
+function pvDoneTxt(p){ return p.k === 'entrega' ? 'Entreguei' : 'Fiz a prova'; }   /* v81c: era "Concluir" (ele achou que concluía o dia de estudo) */
+function pvStudyDays(p){ var out = [], k = p.s0, last = pvLast(p); while(k && k <= last && out.length < 400){ out.push(k); k = addDays(k, 1); } return out; }
+function pvDaysHTML(p, tk){   /* os quadradinhos de cada dia (até 14 à vista) e quantos foram cumpridos */
+  var all = pvStudyDays(p);
+  if(p.done && p.fd) all = all.filter(function(d){ return d <= p.fd; });   /* v81c: concluída: só os dias até a conclusão (antes sobravam os quadradinhos vazios do resto) */
+  if(!p.dm || !all.length) return '';
+  var ok = all.filter(function(d){ return pvDayMin(p, d) >= p.dm; }).length, show = all, ti = all.indexOf(tk);
+  if(all.length > 14){ var i0 = ti >= 0 ? ti - 6 : tk > all[all.length - 1] ? all.length - 14 : 0; i0 = Math.max(0, Math.min(i0, all.length - 14)); show = all.slice(i0, i0 + 14); }
+  var cells = show.map(function(d){
+    var m = pvDayMin(p, d), x = parseKey(d), st = m >= p.dm ? 'done' : p.done ? 'miss' : d > tk ? 'fut' : d === tk ? 'today' : 'miss';
+    var lbl = dLabel(d) + ': ' + (st === 'done' ? 'cumprido, ' + fmtMin(m) : st === 'miss' ? 'não cumprido' + (m ? ', ' + fmtMin(m) : '') : st === 'today' ? 'hoje, ' + (m ? fmtMin(m) + ' de ' + fmtMin(p.dm) : 'nada ainda') : 'ainda por vir');
+    return '<li class="pv-cd"><i>' + WD[(x.getDay() + 6) % 7] + '</i><span class="pc st-' + st + '" role="img" aria-label="' + lbl + '">' + (st === 'done' ? '✓' : st === 'miss' ? '×' : '') + '</span><b>' + p2(x.getDate()) + '</b></li>';
+  }).join('');
+  var td = '';
+  if(pvDayOn(p, tk)){ var tm = pvDayMin(p, tk); td = ' · hoje ' + (tm >= p.dx ? '<span class="pv-ok">máximo cumprido</span>' : tm >= p.dm ? '<span class="pv-ok">mínimo cumprido</span>' : fmtMin(tm) + ' de ' + fmtMin(p.dm)); }
+  return '<p class="pv-meta">Estudo por dia: ' + fmtMin(p.dm) + (p.dx > p.dm ? ' a ' + fmtMin(p.dx) : '') + '</p>' +
+    '<ul class="pv-cal" aria-label="Dias de estudo">' + cells + '</ul>' +
+    '<p class="pv-meta pv-dn">' + ok + ' de ' + all.length + (all.length === 1 ? ' dia cumprido' : ' dias cumpridos') + td + '</p>';
+}
 function pvOpen(){   /* as que faltam, da mais próxima para a mais distante */
   return state.provas.filter(function(p){ return !p.done; }).sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : a.c - b.c; });
 }
@@ -8876,38 +9321,66 @@ function gcalUrl(p){   /* evento de dia inteiro na data da prova (o Google pede 
     '&dates=' + p.d.replace(/-/g, '') + '/' + kAdd(p.d, 1).replace(/-/g, '') +
     '&details=' + encodeURIComponent('Lembrete do PetFocus. Bons estudos!');
 }
+function pvDotsHTML(p, tk){   /* v81d: no cartão fechado, os pontinhos dos dias de estudo (até 7, em volta de hoje), como no hábito */
+  var all = pvStudyDays(p);
+  if(p.done && p.fd) all = all.filter(function(d){ return d <= p.fd; });
+  if(!p.dm || !all.length) return '';
+  var ti = all.indexOf(tk), show = all;
+  if(all.length > 7){ var i0 = ti >= 0 ? ti - 3 : tk > all[all.length - 1] ? all.length - 7 : 0; i0 = Math.max(0, Math.min(i0, all.length - 7)); show = all.slice(i0, i0 + 7); }
+  return '<span class="h-dots" aria-hidden="true">' + show.map(function(d){ var st = pvDayMin(p, d) >= p.dm ? 'done' : p.done ? 'miss' : d > tk ? 'fut' : d === tk ? 'today' : 'miss'; return '<i class="d-' + st + '"></i>'; }).join('') + '</span>';
+}
+/* v81d (pedido do Diogo: "minimiza, que nem nos outros"): o cartão fica compacto como o do hábito. Fechado: matéria, data, pontinhos, pontos e o botão principal. Tocar no nome abre o resto */
 function pvCard(p){
-  var hot = pvHot(p), f = state.foco, live = fBusy() && f.prova === p.id, mins = pvMinOf(p);
+  var hot = pvHot(p), f = state.foco, live = fBusy() && f.prova === p.id, mins = pvMinOf(p), open = ui.pvOpen === p.id;
+  var tk = curKeyOf(state), dOn = pvDayOn(p, tk), tm = dOn ? pvDayMin(p, tk) : 0, day0 = !p.done && pvDays(p.d) <= 0;
+  var ico = function(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
   var bar = p.mh ? '<div class="pv-bar" aria-hidden="true"><i style="width:' + Math.min(100, Math.round(100 * mins / p.mh)) + '%"></i></div>' : '';
-  var acts;
+  var doneBtn = function(head){ return '<button type="button" class="btn small' + (head ? ' h-go primary' : '') + '" data-act="pv-done" data-id="' + p.id + '" data-fk="pvok:' + p.id + '">' + (head ? ico('check') : '') + pvDoneTxt(p) + '</button>'; };
+  var go = '', acts;
   if(p.done){
     acts = '<button type="button" class="btn small" data-act="pv-undone" data-id="' + p.id + '" data-fk="pvu:' + p.id + '">Reabrir</button>';
   }else{
-    var all = pvMetaOk(p);
-    acts = (live ? '<button type="button" class="btn small primary" data-act="go-sala">Ver a sessão</button>'
-        : '<button type="button" class="btn small' + (all ? '' : ' primary') + '" data-act="pv-study" data-id="' + p.id + '" data-fk="pvs:' + p.id + '">Focar</button>') +
-      '<button type="button" class="btn small' + (all && !live ? ' primary' : '') + '" data-act="pv-done" data-id="' + p.id + '" data-fk="pvok:' + p.id + '">Concluir</button>' +
-
-      /* v55 (P10): da prova direto para uma missão de hoje; v63: se ela já tem a de hoje, leva até ela */
-      (pvMisOn(p) && pvMisOf(p.id) ? '<button type="button" class="btn small" data-act="pv-mission" data-id="' + p.id + '" data-fk="pvm:' + p.id + '" aria-label="Ver a missão de hoje da ' + esc(pvLow(p)) + '">' + (pvMisOf(p.id).done ? 'Missão feita' : 'Ver missão') + '</button>' :
-      '<button type="button" class="btn small" data-act="pv-mission" data-id="' + p.id + '" data-fk="pvm:' + p.id + '" aria-label="Criar missão para a ' + esc(pvLow(p)) + '">+ Missão</button>') +
+    /* o botão do cartão fechado: Focar; no dia da prova (ou depois), Fiz a prova; com a sessão dela rodando, Ver a sessão */
+    go = live ? '<button type="button" class="btn small h-go primary" data-act="go-sala">Ver a sessão</button>'
+      : day0 ? doneBtn(1)
+      : '<button type="button" class="btn small h-go' + (dOn && tm >= p.dx ? '' : ' primary') + '" data-act="pv-study" data-id="' + p.id + '" data-fk="pvs:' + p.id + '" aria-label="Focar: ' + esc(pvName(p)) + '">' + ico('walk') + 'Focar</button>';
+    /* v81c (pedido do Diogo): com estudo por dia, "Estudei hoje" marca o dia (sem cronômetro); "Fiz a prova" é outra coisa: encerra a prova */
+    acts = (dOn && tm < p.dx && !live ? '<button type="button" class="btn small" data-act="pv-log" data-id="' + p.id + '" data-fk="pvl:' + p.id + '" aria-expanded="' + (ui.pvLog === p.id) + '">Estudei hoje</button>' : '') +
+      (day0 && !live ? '' : doneBtn(0)) +
       /* Agenda: abre o Google Agenda com o dia já preenchido; a agenda do celular avisa mesmo com o app fechado */
       (pvDays(p.d) >= 0 ? '<a class="btn small" href="' + esc(gcalUrl(p)) + '" target="_blank" rel="noopener noreferrer" aria-label="Colocar a ' + esc(pvLow(p)) + ' na agenda do Google">Agenda</a>' : '');
   }
+  var nOn = !p.done && pvNoDay(p, tk), nm = nOn ? pvDayMin(p, tk) : 0;   /* v81e: sem tempo por dia, o Focar de hoje também vale 8 a 20 */
+  var chipT = p.done ? '' : dOn ? (tm >= p.dx ? 'Máximo ✓' : tm >= p.dm ? 'Mínimo ✓' : tm > 0 ? 'Hoje ' + fmtMin(tm) : '') : nOn && nm > 0 ? (nm >= PV_N0 ? fmtMin(Math.min(nm, PV_N1)) + ' ✓' : 'Hoje ' + fmtMin(nm)) : pvMetaOk(p) ? 'Meta ✓' : '';
+  var pts = p.done ? '' : dOn || nOn ? PV_P0 + '–' + PV_P1 : !p.pk ? String(PV_DONE_PTS) : '';   /* estudo do dia: 8 a 20; no dia da prova: os 30 do fim */
+  var head = '<div class="h-head pv-head">' +
+    '<button type="button" class="h-title" data-act="pv-open" data-id="' + p.id + '" data-fk="pvo:' + p.id + '" aria-expanded="' + open + '"' + (open ? ' aria-controls="pvb-' + p.id + '"' : '') + '>' +
+    '<svg class="h-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>' +
+    '<span class="h-tt"><span class="h-name">' + esc(p.mat) + '</span>' + (chipT ? ' <span class="chip ok">' + chipT + '</span>' : '') +
+    '<span class="pv-sub">' + pvKind(p) + ' · ' + p.d.slice(8) + '/' + p.d.slice(5, 7) + ' · <span class="pv-when">' + esc(pvWhen(p)) + '</span></span>' + pvDotsHTML(p, tk) + '</span></button>' +
+    (pts || go ? '<span class="h-act">' + (pts ? '<span class="pts"><b>' + pts + '</b> pts</span>' : '') + go + '</span>' : '') + '</div>';
+  var cls = '<article class="pv' + (hot ? ' hot' : '') + (p.done ? ' done' : '') + (ui.pvFocus === p.id ? ' open' : '') + (open ? ' is-open' : '') + '" id="pv-' + p.id + '" aria-label="' + esc(pvName(p)) + '">';
+  if(!open) return cls + head + '</article>';
   var tools = '<div class="h-tools">' + (p.done ? '' : toolBtn('edit', 'Editar', 'data-act="pv-edit" data-id="' + p.id + '" data-fk="pve:' + p.id + '" aria-label="Editar ' + esc(pvName(p)) + '"')) +
     toolBtn('trash', 'Apagar', 'data-act="pv-del-ask" data-id="' + p.id + '" data-fk="pvd:' + p.id + '" aria-label="Apagar ' + esc(pvName(p)) + '"') + '</div>';   /* a lixeira pergunta antes de apagar */
   var ask = '';
-  return '<article class="pv' + (hot ? ' hot' : '') + (p.done ? ' done' : '') + (ui.pvFocus === p.id ? ' open' : '') + '" id="pv-' + p.id + '" aria-label="' + esc(pvName(p)) + '">' +
-    '<div class="pv-top"><div class="pv-tt"><b>' + esc(p.mat) + '</b><span>' + esc(pvDateTxt(p.d)) + '</span></div><span class="pv-kind">' + pvKind(p) + '</span></div>' +
-    '<p class="pv-when">' + esc(pvWhen(p)) + '</p>' +
+  if(!p.done && ui.pvLog === p.id && pvDayOn(p, curKeyOf(state))){   /* v81c: quanto estudou hoje sem o cronômetro: mínimo ou máximo, com os pontos à vista */
+    var lm = pvDayMin(p, curKeyOf(state));
+    ask = '<div class="pv-log" role="group" aria-label="Quanto você estudou hoje?"><span>Quanto você estudou hoje?</span>' +
+      (lm < p.dm ? '<button type="button" class="btn small" data-act="pv-log-set" data-id="' + p.id + '" data-k="min" data-fk="pvlm:' + p.id + '">Mínimo · ' + fmtMin(p.dm) + ' · +' + PV_P0 + '</button>' : '') +
+      (p.dx > p.dm ? '<button type="button" class="btn small" data-act="pv-log-set" data-id="' + p.id + '" data-k="max" data-fk="pvlx:' + p.id + '">Máximo · ' + fmtMin(p.dx) + ' · +' + PV_P1 + '</button>' : '') + '</div>';
+  }
+  return cls + head + '<div class="pv-body" id="pvb-' + p.id + '">' +
+    pvDaysHTML(p, tk) +
+    (nOn ? '<p class="pv-meta">Focar hoje: ' + (nm >= PV_N1 ? '<span class="pv-ok">' + fmtMin(nm) + ' · ' + PV_P1 + ' pontos</span>' : nm >= PV_N0 ? '<span class="pv-ok">' + fmtMin(nm) + '</span> · 1 h vale ' + PV_P1 : fmtMin(nm) + ' · ' + fmtMin(PV_N0) + ' valem ' + PV_P0 + ' pontos e 1 h, ' + PV_P1) + '</p>' : '') +
     bar +
     '<p class="pv-meta">' + (p.mh ? fmtMin(mins) + ' de ' + fmtMin(p.mh) + ' estudados' : pvSesTxt(p)) + (pvMetaOk(p) ? ' · <span class="pv-ok">meta cumprida</span>' : '') +
-      (p.feitas ? ' · ' + p.feitas + (p.feitas === 1 ? ' sessão' : ' sessões') : '') + (live ? ' · sessão em andamento' : '') + (pvMisOn(p) ? ' · missão todo dia' : '') + (!p.done && p.rem === 0 ? ' · sem lembrete' : '') + '</p>' +
-    '<div class="pv-acts">' + acts + '</div>' + tools + ask + '</article>';
+      (p.feitas ? ' · ' + p.feitas + (p.feitas === 1 ? ' sessão' : ' sessões') : '') + (live ? ' · sessão em andamento' : '') + (!p.done && p.rem === 0 ? ' · sem lembrete' : '') + '</p>' +
+    (acts ? '<div class="pv-acts">' + acts + '</div>' : '') + ask + tools + '</div></article>';
 }
 function renderProvas(){
   var open = pvOpen(), done = state.provas.filter(function(p){ return p.done; }).sort(function(a, b){ return a.d < b.d ? 1 : -1; });
-  var sig = JSON.stringify(state.provas) + dkey(Date.now()) + '|' + (ui.pvAsk || '') + '|' + (ui.pvFocus || '') + '|' + (fBusy() ? state.foco.prova : '') + '|' + state.missions.map(function(m){ return m.pv ? m.pv + +m.done : ''; }).join('');
+  var sig = JSON.stringify(state.provas) + dkey(Date.now()) + curKeyOf(state) + '|' + (ui.pvAsk || '') + '|' + (ui.pvLog || '') + '|' + (ui.pvFocus || '') + '|' + (ui.pvOpen || '') + '|' + (fBusy() ? state.foco.prova : '');
   if(ui.pvSig === sig) return;
   ui.pvSig = sig;
   var near = open.filter(function(p){ var n = pvDays(p.d); return n >= 0 && n <= 2; }).length;   /* v55: o ponto na aba avisa quando algo está em cima */
@@ -8923,40 +9396,18 @@ function pvFormKind(k){
   document.querySelectorAll('[data-act="pv-kind"]').forEach(function(b){ b.setAttribute('aria-checked', String(b.getAttribute('data-id') === ui.pvKind)); });
   var en = ui.pvKind === 'entrega';
   setText('pfKindH', en ? 'Entrega: trabalho, lista, relatório ou projeto que precisa ser mandado até a data.' : 'Prova: a avaliação que você faz no dia marcado.');
-  setText('pfMisT', en ? 'Põe “Adiantar a entrega” nas missões de cada dia, até a data. Vale ' + LV[2].p + ' pontos.' : 'Põe “Estudar” nas missões de cada dia, até a véspera. Vale ' + LV[2].p + ' pontos.');
+  pfDaySet(ui.pfDay);
 }
-/* v63: tempo de estudo da prova: os atalhos preenchem horas e minutos */
-function pfMins(){ return (Math.round(+$('pfXh').value) || 0) * 60 + (Math.round(+$('pfXm').value) || 0); }
-function pfMetaSync(){ var m = pfMins(); [].forEach.call($('pfMetaC').children, function(b){ b.setAttribute('aria-pressed', String(+b.getAttribute('data-id') === m)); }); }
-function pfMetaSet(m){ $('pfXh').value = m ? Math.floor(m / 60) : ''; $('pfXm').value = m ? m % 60 : ''; pfMetaSync(); }
-/* v63: missão de estudo da prova: uma por dia, até a véspera (da entrega, até o dia dela). m.pv = a prova; m.at = o nome automático; p.md = último dia em que foi criada */
-function pvMisTitle(p){ return p.k === 'entrega' ? 'Adiantar a entrega de ' + p.mat : 'Estudar ' + p.mat; }
-function pvMisOf(id){ for(var i = 0; i < state.missions.length; i++) if(state.missions[i].pv === id) return state.missions[i]; return null; }
-function pvMisOn(p){ var n = pvDays(p.d, curKeyOf(state)); return !!p.ms && !p.done && (p.k === 'entrega' ? n >= 0 : n >= 1); }
-function pvMisSync(){
-  var k = curKeyOf(state), made = 0;
-  state.missions = state.missions.filter(function(m){ var p; return !m.pv || m.done || ((p = pvById(m.pv)) && pvMisOn(p)); });   /* concluída, apagada, desligada ou passou a data: a missão que sobrou sai */
-  state.provas.forEach(function(p){
-    if(!pvMisOn(p)) return;
-    var t = pvMisTitle(p), m = pvMisOf(p.id) || state.missions.filter(function(x){ return !x.pv && !x.done && nrm(x.t) === nrm(t); })[0];
-    if(m){   /* já tem (ou você já tinha criado uma igual): não repete */
-      if(!m.pv){ m.pv = p.id; m.at = m.t; }
-      if(!m.done){ if(m.t === m.at) m.t = m.at = t; m.mat = p.mat; }
-      p.md = k;
-      return;
-    }
-    if(p.md === k) return;   /* apagada hoje: só volta amanhã */
-    p.md = k; made++;
-    state.missions.push({id:'v' + p.id + k.replace(/-/g, ''), t:t, at:t, pv:p.id, mat:p.mat, lv:2, ph:2, s:'', st:'', first:false, done:false});
-  });
-  return made;
+/* v81: estudar um tempo por dia até a data? Sim mostra o mínimo e o máximo; Não deixa só o Concluir (as horas no total da v63 saíram) */
+function pfDaySet(on){
+  ui.pfDay = !!on;
+  document.querySelectorAll('[data-act="pf-day"]').forEach(function(b){ b.setAttribute('aria-checked', String((b.getAttribute('data-id') === '1') === !!on)); });
+  $('pfDayX').hidden = !on;
+  var en = ui.pvKind === 'entrega';
+  setText('pfDayH', on ? 'Cada dia ' + (en ? 'até a entrega' : 'até a véspera') + ' vira um quadradinho: o mínimo vale ' + PV_P0 + ' pontos e o máximo, ' + PV_P1 + ', todo dia. Use o Focar ou toque em Estudei hoje. No fim, ' + (en ? 'Entreguei' : 'Fiz a prova') + ' dá mais ' + PV_DONE_PTS + ' pontos e ' + PV_DONE_C + ' moedas.'
+    : 'Sem quadradinhos: cada dia que você Focar nela vale pontos (' + fmtMin(PV_N0) + ': ' + PV_P0 + '; 1 h: ' + PV_P1 + '). No fim, ' + (en ? 'Entreguei' : 'Fiz a prova') + ' dá mais ' + PV_DONE_PTS + ' pontos e ' + PV_DONE_C + ' moedas.');
 }
-function pvMisChip(m){
-  var p = m.pv && pvById(m.pv), n;
-  if(!p) return '';
-  n = pvDays(p.d);
-  return n < 0 ? '' : '<span class="chip ' + (n <= 2 ? 'due' : 'pv-ch') + '">' + pvKind(p) + ' ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + '</span>';
-}
+/* v81: a "missão todo dia" da prova (v63) saiu: provas e entregas não criam mais missões */
 function pvShowForm(show, id){   /* id = editar essa; sem id = nova */
   var f = $('pvForm'), p = id ? pvById(id) : null;
   ui.pvEdit = p ? p.id : null;
@@ -8965,47 +9416,51 @@ function pvShowForm(show, id){   /* id = editar essa; sem id = nova */
   $('pvNewBtn').setAttribute('aria-expanded', String(show));
   fClearAll(f);
   if(!show) return;
+  ui.pfDay = !!(p && p.dm > 0);
+  $('pfDmin').value = p && p.dm ? p.dm : 30; $('pfDmax').value = p && p.dm ? p.dx : 60;
+  minsSync($('pfDmin')); minsSync($('pfDmax'));
   pvFormKind(p ? p.k : 'prova');
   $('pfMat').value = p ? p.mat : '';
   $('pfDate').value = p ? p.d : '';
   $('pfDate').min = p ? '' : dkey(Date.now());
-  pfMetaSet(p ? p.mh : 0);
-  $('pfMis').checked = p ? p.ms === 1 : true;
   $('pfRem').checked = p ? p.rem !== 0 : true;
   setText('pfSave', p ? 'Salvar' : 'Adicionar');
-  var mats = matMine('');
-  $('pfMatList').innerHTML = mats.map(function(m){ return '<option value="' + esc(m) + '">'; }).join('');
-  $('pfChips').innerHTML = mats.map(function(m){ return '<button type="button" data-act="pv-chip" data-id="' + esc(m) + '">' + esc(m) + '</button>'; }).join('');
-  $('pfChips').hidden = !mats.length;
+  var mats = pvChipsSync();
   f.scrollIntoView({block:'start', behavior:reduce ? 'auto' : 'smooth'});
   (p ? $('pfMat') : (mats.length ? $('pfChips').querySelector('button') : $('pfMat'))).focus({preventScroll:true});
 }
 function pvSave(){
-  var mat = $('pfMat').value.trim().replace(/\s+/g, ' ').slice(0, 40), d = $('pfDate').value, xh = $('pfXh'), xm = $('pfXm'), mh = pfMins(), p = ui.pvEdit ? pvById(ui.pvEdit) : null;
+  var mat = $('pfMat').value.trim().replace(/\s+/g, ' ').slice(0, 40), d = $('pfDate').value, p = ui.pvEdit ? pvById(ui.pvEdit) : null, tk = curKeyOf(state);
   /* v53: os erros aparecem junto de cada campo, todos de uma vez (antes a mensagem ficava lá embaixo, fora da tela) */
   var errs = [];
   if(!mat) errs.push([$('pfMat'), 'Escreva a matéria.']);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) errs.push([$('pfDate'), $('pfDate').validity && $('pfDate').validity.badInput ? 'A data está incompleta ou não existe.' : 'Escolha a data.']);
   else if(!p && pvDays(d) < 0) errs.push([$('pfDate'), 'Escolha uma data de hoje em diante.']);
-  /* v57 (P16): qualquer tempo; em branco ou zero = sem meta */
-  var eh = xh.value === '' && !xh.validity.badInput ? '' : fNum(xh, 0, 99, 'horas', 'Escreva só números.'), em = xm.value === '' && !xm.validity.badInput ? '' : fNum(xm, 0, 59, 'minutos', 'Escreva só números.');
-  if(eh) errs.push([xh, eh]);
-  if(em) errs.push([xm, em]);
+  /* v81: estudo por dia: mínimo e máximo em minutos (o máximo nunca fica abaixo do mínimo) */
+  var dmI = $('pfDmin'), dxI = $('pfDmax'), dmV = 0, dxV = 0;
+  if(ui.pfDay){
+    var e1 = fNum(dmI, 1, 600, 'minutos', 'Escreva o mínimo.'), e2 = fNum(dxI, 1, 600, 'minutos', 'Escreva o máximo.');
+    if(e1) errs.push([dmI, e1]);
+    if(e2) errs.push([dxI, e2]);
+    if(!e1 && !(p && p.dm) && /^\d{4}-\d{2}-\d{2}$/.test(d) && (ui.pvKind === 'entrega' ? d : addDays(d, -1)) < tk)
+      errs.push([dmI, ui.pvKind === 'entrega' ? 'A data já passou: não sobra dia para estudar.' : 'A prova é hoje: não sobra dia para estudar por dia. Escolha Não.']);
+    dmV = Math.round(+dmI.value) || 0; dxV = Math.max(dmV, Math.round(+dxI.value) || 0);
+  }
   if(!fCheck($('pvForm'), errs)) return;
   var same = matMine('').filter(function(m){ return nrm(m) === nrm(mat); })[0];
   if(same) mat = same;   /* "calculo" e "Cálculo" com a mesma grafia de antes viram a mesma matéria */
-  var nid = p ? p.id : 'p' + Date.now().toString(36), rem = $('pfRem').checked ? 1 : 0, ms = $('pfMis').checked ? 1 : 0, mis = {label: p ? 'Salvo' : pvKind({k:ui.pvKind}) + ' adicionada'};
+  var nid = p ? p.id : 'p' + Date.now().toString(36), rem = $('pfRem').checked ? 1 : 0, mis = {label: p ? 'Salvo' : pvKind({k:ui.pvKind}) + ' adicionada'};
   mutate(function(){
     matUse(mat);
     if(p){ if(p.d !== d){ delete state.rdone['pv:' + p.id]; delete state.rdone['ask:' + p.id]; }   /* data nova: os avisos recomeçam */
-      if(ms && !p.ms) p.md = '';   /* ligou agora: cria a de hoje */
-      p.k = ui.pvKind; p.mat = mat; p.d = d; p.mh = mh; p.rem = rem; p.ms = ms; }
-    else state.provas.push({id:nid, k:ui.pvKind, mat:mat, d:d, mh:mh, feitas:0, sec:0, done:false, c:Date.now(), fd:'', sl:[], rem:rem, ms:ms, md:''});
-    if(pvMisSync()) mis.label += ' · missão de hoje criada';
+      if(dmV && !p.dm) p.s0 = tk;   /* ligou agora: os quadradinhos começam hoje */
+      if(dmV) p.mh = 0;   /* a meta antiga de horas no total dá lugar ao estudo por dia */
+      p.k = ui.pvKind; p.mat = mat; p.d = d; p.rem = rem; p.dm = dmV; p.dx = dxV; }
+    else state.provas.push({id:nid, k:ui.pvKind, mat:mat, d:d, mh:0, feitas:0, sec:0, done:false, c:Date.now(), fd:'', sl:[], rem:rem, ms:0, md:'', dm:dmV, dx:dxV, s0:dmV ? tk : '', ds:{}, pk:''});
   }, mis);
   pvShowForm(false);
   ui.pvFocus = nid; ui.pvSig = ''; renderProvas();
-  var b = document.querySelector('[data-fk="pvs:' + nid + '"]') || $('pvNewBtn');
+  var b = document.querySelector('[data-fk="pvs:' + nid + '"]') || document.querySelector('[data-fk="pvo:' + nid + '"]') || $('pvNewBtn');
   if(b){ b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest', behavior:reduce ? 'auto' : 'smooth'}); }
 }
 
@@ -9020,9 +9475,17 @@ function renderResumo(){
   var today = curKeyOf(state), cur = wkMon(today), mon = ui.rsWk || cur;
   if(mon > cur) mon = cur;
   var keys = wkKeys(mon), sun = keys[6], prevKeys = wkKeys(kAdd(mon, -7));
-  var sig = mon + '|' + today + '|' + (ui.rsDay || '') + '|' + JSON.stringify(keys.map(function(k){ return [state.fsec[k] || 0, state.hlog[k] || 0]; })) + JSON.stringify(state.provas) + state.streak;
+  var rf = ui.rsF || '';
+  var sig = mon + '|' + today + '|' + (ui.rsDay || '') + '|' + rf + '|' + JSON.stringify(keys.map(function(k){ return [state.fsec[k] || 0, state.hlog[k] || 0, state.mlog[k] || 0]; })) + JSON.stringify(state.provas) + state.streak;
   if(ui.rsSig === sig) return;
   ui.rsSig = sig;
+  /* v78: filtro: Tudo mostra o foco, os números e as três listas; os outros, só a lista escolhida */
+  [].forEach.call($('rsFlt').querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', String(x.getAttribute('data-id') === rf)); });
+  [].forEach.call($('s-resumo').querySelectorAll('[data-rs]'), function(e){ e.hidden = !!rf && e.getAttribute('data-rs') !== rf; });
+  var mrows = [];
+  keys.forEach(function(k, i){ var L = state.mlog[k]; if(L) Object.keys(L).forEach(function(id){ mrows.push('<li><span class="rs-n">' + esc(L[id].t) + '</span><span class="rs-m">' + RS_DOW[i] + ' · ' + L[id].p + ' pts</span></li>'); }); });
+  var mfirst = Object.keys(state.mlog).sort()[0];
+  $('rsMis').innerHTML = mrows.length ? mrows.join('') : '<li class="rs-empty">' + (!mfirst || mfirst > sun ? 'As missões concluídas aparecem aqui a partir de agora.' : 'Nenhuma missão concluída nesta semana.') + '</li>';
   var fmtK = function(k){ var t = kDate(k).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}); return t; };
   setText('rsRange', (mon === cur ? 'Esta semana · ' : '') + fmtK(mon) + ' a ' + fmtK(sun));
   $('rsNext').disabled = mon >= cur;
@@ -9170,7 +9633,7 @@ function showScreen(focus){
 var HELP = {
   dia:[
     ['Começo e fim', 'O dia começa na primeira vez que você abre o app depois da virada e termina à meia-noite, ou na hora que você escolher. O que não foi feito fica para o dia seguinte.'],
-    ['Mudar a hora', 'Em Mais → Hora de virar o dia, escolha de meia-noite a 6 h. O que você fizer de madrugada conta para o dia que está terminando. Vale a partir do próximo dia.'],
+    ['Mudar a hora', 'Em Mais → Hora de virar o dia, escolha de meia-noite a 5 h. O que você fizer de madrugada conta para o dia que está terminando. Vale já para hoje, se a hora ainda não passou.'],
     ['Dia concluído', 'Com ' + Math.round(OK_RATIO * 100) + '% dos pontos do dia, ele conta como concluído e a sequência cresce.'],
     ['Sequência', 'Volta a zero com menos que isso, ou com um dia inteiro sem abrir o app.']
   ],
@@ -9179,14 +9642,14 @@ var HELP = {
     ['As barras', 'No primeiro dia ela começa na metade. Depois, a cada dia novo, acorda de barriga vazia e sem alegria.'],
     ['Como cuidar', 'Os pontos do dia liberam os cuidados: alimentar com 5, 15, 30, 45 e 60; brincar com 10, 30 e 50; escovar com 20 e 50. O anel em volta de cada botão mostra quanto falta.'],
     ['Quanto rende', 'Quanto mais cheia a barra, menos cada cuidado rende.'],
-    ['Atenção', 'Ela não aguenta 12 horas sem comida nem 18 horas sem alegria. Com ' + REVIVE_AT + ' pontos no dia, dá para trazê-la de volta.']
+    ['Atenção', 'Ela não aguenta 14 horas sem comida nem 18 horas sem alegria. Com ' + REVIVE_AT + ' pontos no dia, dá para trazê-la de volta.']
   ],
   foco:[
     ['O que é', 'Uma sessão para estudar, ler, treinar, trabalhar: o que você quiser. Enquanto o relógio corre, a Michonne passeia pelo mundo.'],
     ['O que você ganha', 'A cada 2 minutos, 1 ponto (até ' + FOCO_PTS_MAX + ' por dia). A cada 10 minutos, ' + F_COINS + ' moedas. E cerca de 1% de alegria por minuto (até ' + FOCO_JOY_MAX + '% por dia).'],
     ['Minutos', 'O app conta minutos completos. Os segundos que sobram ficam guardados e entram na próxima sessão.'],
     ['Pausa', 'Ela espera na rua. Se você for para outro app, o relógio pausa sozinho e, ao voltar, continua de onde parou.'],
-    ['Tela apagada', 'Toque em Permitir no quadro embaixo do Iniciar (é uma vez só): com a tela apagada, a Michonne continua andando e o tempo conta. Onde o navegador não deixa (como no iPhone), a tela fica acesa durante o foco, sem você precisar tocar.'],
+    ['Tela apagada', 'Toque em Permitir no quadro embaixo do Iniciar (é uma vez só). Depois, pode apagar a tela pelo botão ou deixar que ela apague sozinha: a Michonne continua andando e o tempo conta. Se você for para outro app, ela para e espera, mesmo que a tela apague depois. Onde o navegador não deixa (como no iPhone), a tela fica acesa durante o foco, sem você precisar tocar.'],
     ['Prova chegando', 'Com prova ou entrega em até ' + WB_DAYS + ' dias, o botão Focar diz qual é e já abre com ela escolhida.'],
     ['Atalho', 'O botão Focar também está no cartão de cada hábito e de cada prova.']
   ],
@@ -9194,7 +9657,7 @@ var HELP = {
     ['O caminho', 'Os minutos de foco levam a Michonne por 10 paradas: bairro, Rio, Paris, Saara, pirâmides do Egito, Dubai, Muralha da China, Tóquio, Los Angeles e Nova York, de volta para casa. Cada uma fica bloqueada até ela chegar lá.'],
     ['Níveis', 'Cada cidade é um nível, do 1 (bairro) ao 10 (Nova York). Você chega nela focando, e o nível novo libera peças na loja do Yuki.'],
     ['Distância', 'A primeira parada fica a 45 minutos de foco. Cada trecho seguinte é um pouco mais longo.'],
-    ['Tamanho da volta', 'É a soma do tempo máximo dos seus hábitos em 4 semanas, entre 25 e 100 horas. Fazendo o máximo, a volta fecha em cerca de um mês. Hábito novo só muda a próxima volta.'],
+    ['Tamanho da volta', 'É a soma do tempo máximo dos seus hábitos em 2 semanas, entre 12 e 50 horas. Fazendo o máximo, a volta fecha em cerca de duas semanas. Hábito novo só muda a próxima volta.'],
     ['O que conta', 'Até o máximo do hábito no dia, cada minuto conta inteiro; depois, metade.']
   ],
   missoes:[
@@ -9203,11 +9666,14 @@ var HELP = {
     ['Para que servem os pontos', 'Liberam os cuidados com a Michonne: alimentar com 5, 15, 30, 45 e 60; brincar com 10, 30 e 50; escovar com 20 e 50.']
   ],
   provas:[
-    ['Como usar', 'Cadastre a matéria e a data. As horas de estudo são opcionais.'],
-    ['Focar', 'Começa uma sessão ligada a ela: todo o tempo vai somando na prova ou entrega.'],
+    ['Como usar', 'Cadastre a matéria e a data. Se quiser, escolha um tempo por dia até a data, com mínimo e máximo. Toque no nome para abrir os dias, o Estudei hoje, o Editar e o resto.'],
+    ['Estudo por dia', 'Cada dia vira um quadradinho: verde cumpriu o mínimo, vermelho não. Dá de ' + PV_P0 + ' (mínimo) a ' + PV_P1 + ' pontos (máximo) por dia, como um hábito.'],
+    ['Sem tempo por dia', 'Escolheu Não? O Focar dela também vale pontos no dia: ' + fmtMin(PV_N0) + ' dão ' + PV_P0 + ' e 1 h dá ' + PV_P1 + '. O mesmo estudo vale o mesmo nas duas escolhas.'],
+    ['Focar', 'Começa uma sessão ligada a ela: o tempo soma no dia e no total da prova ou entrega.'],
+    ['Estudei hoje', 'Estudou sem o cronômetro? Toque em Estudei hoje e escolha o mínimo ou o máximo: o quadradinho do dia fica verde.'],
+    ['Pontos ao terminar', 'Fiz a prova (ou Entreguei) dá ' + PV_DONE_PTS + ' pontos e ' + PV_DONE_C + ' moedas, uma vez só, com ou sem estudo por dia.'],
     ['Prova ou entrega', 'Prova é a avaliação no dia marcado. Entrega é um trabalho, lista ou projeto com prazo.'],
-    ['Missão todo dia', 'Ligada, põe “Estudar” nas missões de cada dia até a véspera. Concluiu hoje? Amanhã ela volta. Ao concluir a prova, ela para.'],
-    ['+ Missão', 'Sem a missão todo dia, cria uma tarefa só para hoje.'],
+    ['Fiz a prova', 'Fez a prova ou mandou a entrega? Toque em Fiz a prova (ou Entreguei) e ela vai para as concluídas. Provas e entregas ficam só aqui, fora das missões.'],
     ['Agenda', 'Põe a data na agenda do Google, que avisa no celular mesmo com o app fechado.']
   ],
   habitos:[
@@ -9417,7 +9883,7 @@ var TUT = [
   {sel:'#actionsRow', t:'Cuidar dela', x:'Os botões aqui embaixo mudam com o cômodo. No quarto: Guarda-roupa e Escovar. Na cozinha: a Geladeira, com a comida. Na sala de brinquedos: o baú de Brinquedos. Os pontos liberam comida, brincadeira e escovinha, e o anel em volta do botão mostra quanto falta. Você também pode tocar nela para fazer carinho.'},
   {sel:'#walkBtn', t:'Focar', x:'Começa uma sessão de foco. Serve para estudar, ler, treinar, trabalhar: o que você quiser fazer sem se distrair. Enquanto o relógio corre, a Michonne passeia pelo mundo com você. Se você sair do app, a sessão pausa e ela te espera. Quando uma prova ou entrega está perto, o botão diz qual é.'},
   {sel:'.nav [data-nav="missoes"]', t:'Missões', x:'As tarefas do seu dia. Cada uma que você cumpre dá pontos, e os pontos liberam os cuidados com ela.'},
-  {sel:'.nav [data-nav="provas"]', t:'Provas', x:'Suas provas e entregas. Cadastre a matéria e a data, e a Michonne avisa quando estiver chegando. No cartão de cada uma, Focar começa a estudar e + Missão cria uma tarefa para hoje.'},
+  {sel:'.nav [data-nav="provas"]', t:'Provas', x:'Suas provas e entregas. Cadastre a matéria e a data, e a Michonne avisa quando estiver chegando. No cartão de cada uma, Focar começa a estudar e Fiz a prova marca que terminou.'},
   {sel:'.nav [data-nav="habitos"]', t:'Hábitos', x:'O que você quer fazer toda semana, como estudar inglês. Você escolhe quantos dias e o tempo mínimo e máximo por dia, ou Só marcar, para o que não se mede em minutos.'},
   {sel:'.nav [data-nav="baus"]', t:'Baús e prêmios', x:'Até 4 baús por dia: Bronze, Prata, Ouro e, ao completar tudo, Mestre. Cada um tem uma roleta de prêmios que você mesmo escolhe: algo que gostaria de se dar de presente ao concluir uma atividade, como um episódio de série ou um doce. Cadastre os seus em Baús → Meus prêmios. Todo baú também dá moedas.'},
   {sel:'#roomNav', t:'Quarto, cozinha e brinquedos', x:'Toque no nome do cômodo, use as setas ou arraste a tela para o lado. No quarto, o Guarda-roupa veste a Michonne e decora o quarto. Na cozinha e na sala de brinquedos, o botão Loja leva ao telhado, onde fica a Loja do Yuki: as peças se compram com moedas.{lock}'},
@@ -9433,9 +9899,11 @@ function vhAte(h){ return !h ? 'à meia-noite' : (h === 1 ? 'à ' : 'às ') + h 
 function renderVh(){
   document.querySelectorAll('[data-act="vh"]').forEach(function(b){ b.setAttribute('aria-checked', String(+b.getAttribute('data-id') === state.vh)); });
   setText('vhSub', 'Termina ' + vhAte(state.vh) + ' · toque para mudar');
-  setText('vhNow', state.dayStart && !state.dayEnded && state.vh !== state.eh
-    ? 'O dia de hoje ainda termina ' + vhAte(state.eh) + '. A hora nova vale a partir do próximo dia.'
-    : 'O dia de hoje termina ' + vhAte(state.eh) + '.');
+  vhTry(Date.now());   /* v81: uma escolha que ficou para depois (regra antiga) já vale, se a hora ainda não passou */
+  var run = state.dayStart && !state.dayEnded, left = run ? Math.max(0, dayEndAt(state) - Date.now()) : 0;
+  setText('vhNow', !run ? 'O próximo dia termina ' + vhAte(state.vh) + '.'
+    : state.vh !== state.eh ? 'Essa hora já passou hoje: o dia de hoje termina ' + vhAte(state.eh) + '. A hora nova vale a partir do próximo dia.'
+    : 'O dia de hoje termina ' + vhAte(state.eh) + '. Faltam ' + fmtMin(Math.ceil(left / 60000)) + '.');   /* v81: a hora nova vale na hora; o tempo que falta mostra a mudança */
 }
 function newsSeen(){ if(state.nv >= NEWS_V) return; state.nv = NEWS_V; persist(); }
 function maybeNews(now){   /* só para quem já usava, uma vez por atualização, com ela em casa e nada aberto: abre o tour das novidades */
@@ -9694,29 +10162,48 @@ function fLeft(now){ var f = state.foco; return f.fimEm ? Math.max(0, Math.ceil(
    O navegador avisa quando a tela apaga (IdleDetector, com a permissão da pessoa; testado no Chrome do Android):
    - a tela apagou (pelo botão ou sozinha): ao voltar, o tempo apagado conta, como se ela nunca tivesse parado;
    - foi para outro app: pausa e ela espera, como antes.
-   Sem a permissão (ou no iPhone, que não tem isso), a tela fica acesa durante o foco, sem precisar tocar (a tela escura da v74 saiu). */
-var IDL = {st:'', ok:false, d:null, offAt:0}, OFF_GAP = 5000;
+   Sem a permissão (ou no iPhone, que não tem isso), a tela fica acesa durante o foco, sem precisar tocar (a tela escura da v74 saiu).
+   v76: no Android, o Chrome só confere a tela de 15 em 15 segundos para quem fica escutando. Por isso, apagar pelo botão às vezes pausava
+   (no celular do Diogo). Agora ninguém fica escutando: na hora em que o app sai da tela, ele faz uma leitura nova, e o Chrome confere
+   naquele instante se a tela está apagada. Tela apagada (botão ou sozinha): conta. Outro app: pausa, mesmo que depois a tela apague. */
+var IDL = {st:'', ok:false, ac:null, wait:null};
 function scrCan(){ return IDL.ok || IDL.st === 'prompt'; }
 function idlInit(){
   if(!('IdleDetector' in window) || !window.isSecureContext || !navigator.permissions){ IDL.st = 'no'; renderScr(); return; }
   navigator.permissions.query({name:'idle-detection'}).then(function(p){
     IDL.st = p.state;
-    p.onchange = function(){ IDL.st = p.state; idlStart(); renderScr(); };
+    p.onchange = function(){ IDL.st = p.state; if(p.state !== 'granted') IDL.ok = false; idlStart(); renderScr(); wakeSync(); };
     idlStart(); renderScr();
   }).catch(function(){ IDL.st = 'no'; renderScr(); });
 }
-function idlStart(){
-  if(IDL.st !== 'granted' || IDL.d) return Promise.resolve();
-  var d;
-  try{ d = new IdleDetector(); }catch(e){ return Promise.resolve(); }
-  IDL.d = d;
-  d.addEventListener('change', function(){ if(d.screenState === 'locked') idlOff(); else IDL.offAt = 0; });
-  return d.start({threshold:60000}).then(function(){ IDL.ok = true; renderScr(); wakeSync(); }).catch(function(){ IDL.d = null; IDL.ok = false; renderScr(); });
+/* uma leitura só, e o leitor desliga logo: com nenhum leitor ligado, o Chrome confere a tela na hora (e não o que viu até 15 s atrás) */
+function idlRead(){
+  if(IDL.st !== 'granted' || !window.IdleDetector) return Promise.resolve('');
+  if(IDL.ac){ try{ IDL.ac.abort(); }catch(e){} }
+  var ac = new AbortController(), d;
+  IDL.ac = ac;
+  try{ d = new IdleDetector(); }catch(e){ IDL.ac = null; return Promise.resolve(''); }
+  return d.start({threshold:60000, signal:ac.signal}).then(function(){ IDL.ok = true; return d.screenState || ''; },
+    function(e){ if(!e || e.name !== 'AbortError') IDL.ok = false; return ''; })
+    .then(function(s){ try{ ac.abort(); }catch(e){} if(IDL.ac === ac) IDL.ac = null; return s; });
 }
-function idlOff(){   /* a tela apagou: se a pausa acabou de acontecer (ou acontece já já), ela veio da tela, não de outro app */
-  var f = state.foco, now = Date.now();
-  IDL.offAt = now;
-  if(document.hidden && f.away && f.pausadoEm && !f.off && now - f.pausadoEm <= OFF_GAP){ f.off = 1; persist(); }
+function idlStart(){   /* confere uma vez que funciona neste celular */
+  if(IDL.st !== 'granted') return Promise.resolve();
+  return idlRead().then(function(){ renderScr(); wakeSync(); });
+}
+function offCheck(p){   /* saiu da tela no meio do foco: foi a tela que apagou? (p = quando a pausa começou) */
+  var w = idlRead().then(function(s){
+    var f = state.foco;
+    if(s === 'locked' && f.away && f.pausadoEm === p && !f.fimEm && !f.off){ f.off = 1; persist(); }
+  });
+  IDL.wait = w;
+  w.then(function(){ if(IDL.wait === w) IDL.wait = null; });
+}
+function idlWait(fn){   /* voltou antes da resposta (raro): espera por ela, no máximo 2 segundos */
+  var done = false, go = function(){ if(done) return; done = true; fn(); };
+  if(!IDL.wait) return go();
+  IDL.wait.then(go, go);
+  setTimeout(go, 2000);
 }
 function scrAsk(after){   /* "Permitir": o navegador pergunta uma vez */
   if(IDL.st !== 'prompt' || !window.IdleDetector || !IdleDetector.requestPermission){ if(after) after(); return; }
@@ -9726,7 +10213,7 @@ function scrAsk(after){   /* "Permitir": o navegador pergunta uma vez */
 function renderScr(){
   var x = $('tScrX'), b = $('tScrBtn');
   if(!x) return;
-  if(IDL.ok) x.innerHTML = '<b>Pode apagar a tela.</b> A Michonne continua andando. Se for para outro app, ela para e espera.';
+  if(IDL.ok) x.innerHTML = '<b>Pode apagar a tela</b>, pelo botão ou deixando apagar sozinha: a Michonne continua andando. Se for para outro app, ela para e espera.';
   else if(IDL.st === 'prompt') x.innerHTML = '<b>Quer apagar a tela no foco?</b> Permita uma vez, e ela continua andando com a tela apagada.';
   else x.innerHTML = '<b>A tela fica acesa no foco.</b> Não precisa tocar nela. Se for para outro app, a Michonne para e espera.';
   b.hidden = IDL.st !== 'prompt';
@@ -9815,7 +10302,7 @@ function renderTimer(){
     T.hsig = hsig;
     /* primeiro as provas e entregas (o mais urgente na frente), depois os hábitos e o Livre */
     var popts = pvs.map(function(p){
-      return '<button type="button" class="t-hab" role="radio" aria-checked="' + (f.prova === p.id) + '" data-act="t-prova" data-id="' + p.id + '" data-fk="tpv:' + p.id + '"><span class="t-k">' + pvKind(p) + '</span><b>' + esc(p.mat) + '</b><span>' + pvSesTxt(p) + '</span></button>';
+      return '<button type="button" class="t-hab" role="radio" aria-checked="' + (f.prova === p.id) + '" data-act="t-prova" data-id="' + p.id + '" data-fk="tpv:' + p.id + '"><span class="t-k">' + pvKind(p) + '</span><b>' + esc(p.mat) + '</b><span>' + pvTodayTxt(p) + '</span></button>';
     }).join('');
     var opts = state.habits.filter(function(h){ return !h.ck; }).map(function(h){ return {id:h.id, n:h.n, sub:'mín. ' + fmtMin(h.min) + ' · máx. ' + fmtMin(h.ideal)}; });
     opts.push({id:'', n:'Livre', sub:'qualquer atividade'});
@@ -9904,7 +10391,11 @@ function creditFoco(sec, now){
     if(state.walk){ state.walk.jm = (state.walk.jm || 0) + jm; state.walk.vp = (state.walk.vp || 0) + Math.max(0, J.lap + stopOf(J).f - v0); }
     f.cred += sec;
     var fpv = f.prova && pvById(f.prova);
-    if(fpv) fpv.sec = Math.min(3600000, fpv.sec + sec);   /* o tempo estudado fica registrado na prova */
+    if(fpv){
+      fpv.sec = Math.min(3600000, fpv.sec + sec);   /* o tempo estudado fica registrado na prova */
+      if(!fpv.ds) fpv.ds = {};
+      fpv.ds[k] = Math.min(86400, (fpv.ds[k] || 0) + sec);   /* v81: e em cada dia, para os quadradinhos do estudo por dia */
+    }
     if(!f.habito){   /* foco sem hábito (livre ou prova) entra no planejamento mensal */
       var flk = state.fl[k] || (state.fl[k] = {l:0, p:0});
       if(fpv) flk.p = Math.min(86400, flk.p + sec); else flk.l = Math.min(86400, flk.l + sec);
@@ -10026,7 +10517,7 @@ function showDone(fp){
     '<li>' + paw + '<span><b>' + jrPctTxt(L.jm) + '</b> da volta ao mundo' + (L.joy > 0 ? ' e <b>+' + L.joy + '%</b> de alegria' : '') + '</span></li>' +
     '<li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-coin"/></svg><span>' + (L.mc ? '<b>+' + fmtCoins(L.mc) + '</b> para a loja do Yuki' : '<b>Faltam ' + fmtSecs(F_COIN_SEC - dsec % F_COIN_SEC) + '</b> para +' + F_COINS + ' moedas') + '</span></li>';
   if(L.lv) rw = '<li class="rw-lv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><span><b>Nível ' + L.lv + '!</b> ' + (function(k){ return k ? (k === 1 ? '1 peça nova' : k + ' peças novas') + ' na loja do Yuki' : 'Mais uma parada da viagem'; })(ITEMS.filter(function(it){ return !it.ex && !owned(it.id) && itemLv(it) === L.lv; }).length) + '</span></li>' + rw;   /* v68 */
-  if(fp) rw += '<li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-missions"/></svg><span><b>' + esc(pvName(fp)) + '</b>: ' + pvSesTxt(fp) + (fp.mh ? ' estudados' : '') + (pvMetaOk(fp) ? '. Meta de estudo cumprida!' : '') + '</span></li>';
+  if(fp) rw += '<li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-missions"/></svg><span><b>' + esc(pvName(fp)) + '</b>: ' + pvSesTxt(fp) + (fp.mh ? ' estudados' : '') + (pvMetaOk(fp) ? '. Meta de estudo cumprida!' : '') + (pvDayOn(fp, curKeyOf(state)) ? '. Hoje: ' + pvTodayTxt(fp).replace(/^hoje:? /, '') : '') + '</span></li>';
   $('dbRw').innerHTML = rw;
   $('doneBox').hidden = false;
   ui.doneOpen = true;
@@ -10110,12 +10601,11 @@ document.addEventListener('visibilitychange', function(){
   if(document.hidden){
     if(f.fimEm && !state.dead){
       startPause(); f.away = 1;
-      if(IDL.ok && Date.now() - IDL.offAt <= OFF_GAP) f.off = 1;   /* v75: a tela apagou (o aviso dela às vezes chega antes) */
       persist(); setNote('Pausado porque você saiu do app. Quando voltar, continua de onde parou.');
+      if(IDL.ok) offCheck(f.pausadoEm);   /* v76: a tela apagou? (se sim, ao voltar, o tempo apagado conta) */
     }
   }else{
-    IDL.offAt = 0;   /* de volta com a tela acesa: um aviso antigo de tela apagada não vale para a próxima saída */
-    if(f.away && fBusy() && !f.fimEm && !offBack()) showBackAsk();
+    idlWait(function(){ var g = state.foco; if(!document.hidden && g.away && fBusy() && !g.fimEm && !offBack()) showBackAsk(); });
   }
 });
 /* v75: voltou de tela apagada: o tempo apagado conta, como se ela nunca tivesse parado (e, se a sessão acabou nesse meio-tempo, ela termina inteira) */
@@ -10274,7 +10764,6 @@ function startDay(){
   ui.undo = null;
   state.dk = newKey(state, now); state.eh = state.vh;   /* v73: a data sai da hora antiga; a nova vale para o fim deste dia */
   state.dayStart = now; state.dayEnded = false;
-  pvMisSync();   /* v63: as missões de estudo do dia novo */
   if(cleared) ui.openId = nextPending(null);
 }
 function endDay(at){
@@ -10289,6 +10778,7 @@ function endDay(at){
 }
 function maybeEnd(now){
   if(!state.dayStart || state.dayEnded) return false;
+  vhTry(now);   /* v81: a hora escolhida antes (que ficava para o próximo dia) passa a valer já, se ainda não passou */
   var endAt = dayEndAt(state);
   if(now < endAt) return false;
   checkDeath(endAt);       /* ela chegou viva ao fim do dia? */
@@ -10731,7 +11221,7 @@ function showNewForm(kind, open){
   f.hidden = !open; b.hidden = open;
   fClearAll(f);
   b.setAttribute('aria-expanded', String(open));
-  if(open && kind === 'm') $('newMat').innerHTML = matFields('new', '');
+  if(kind === 'h' && !open && ui.m2h){ ui.m2h = 0; f.reset(); $('nhN').value = ''; hkSet(f, false); $('nhWk').innerHTML = wkFields('nh', 5, WD_SUG[5]); minsSync($('nhMin')); minsSync($('nhI')); }   /* v78: veio de "Criar como hábito" e fechou: o formulário volta ao normal */
   if(open){ var inp = kind === 'm' ? $('newTitle') : f.querySelector('input[type=text]'); if(inp) inp.focus({preventScroll:true}); f.scrollIntoView({block:'start', behavior:reduce ? 'auto' : 'smooth'}); }   /* v66: mostra o começo do formulário (antes o alto ficava escondido) */
   else b.focus({preventScroll:true});
 }
@@ -10757,6 +11247,11 @@ document.addEventListener('click', function(e){
     case 'open':
       ui.openId = ui.openId === id ? null : id;
       ui.confirmDel = null;
+      renderAll();
+      break;
+    case 'bug': bugTap(); break;   /* v77: lagartixa ou mosca */
+    case 'h-open':   /* v77: abre ou fecha o cartão do hábito (um por vez, como as missões) */
+      ui.hOpen = ui.hOpen === id ? null : id;
       renderAll();
       break;
     case 'first':
@@ -10854,6 +11349,15 @@ document.addEventListener('click', function(e){
       renderPlanner();
       if(ui.pc){ var inp = $('pm-min') || $('pm-just'); if(inp && inp.scrollIntoView) inp.scrollIntoView({block:'nearest', behavior: reduce ? 'auto' : 'smooth'}); }
       else{ var back = document.querySelector('[data-fk="pc:' + pcH + ':' + pcD + '"]'); if(back) back.focus({preventScroll:true}); }
+      break;
+    case 'hc-cell':   /* v80: dia da semana no cartão do hábito: abre (ou fecha) ali mesmo marcar, minutos ou justificar */
+      var hcH = b.getAttribute('data-h'), hcD = b.getAttribute('data-d');
+      ui.hc = ui.hc && ui.hc.h === hcH && ui.hc.d === hcD ? null : {h:hcH, d:hcD};
+      ui.focusKey = 'hc:' + hcH + ':' + hcD; renderAll();
+      if(ui.hc){ var hci = $('hc-min') || $('hc-just'); if(hci && hci.scrollIntoView) hci.scrollIntoView({block:'nearest', behavior: reduce ? 'auto' : 'smooth'}); }
+      break;
+    case 'hc-close':
+      var hc0 = ui.hc; ui.hc = null; ui.focusKey = hc0 ? 'hc:' + hc0.h + ':' + hc0.d : null; renderAll();
       break;
     case 'p-close':
       var cl0 = ui.pc; ui.pc = null; renderPlanner();
@@ -11104,6 +11608,10 @@ document.addEventListener('click', function(e){
     case 'go-missoes': ui.focusKey = null; hideToast(); go('missoes'); break;
     case 'go-sala': ui.focusKey = null; go('michonne'); break;
     /* resumo da semana */
+    case 'rs-f':   /* v78: filtro do resumo */
+      ui.focusKey = null; ui.rsF = id || ''; ui.rsSig = '';
+      renderResumo(); b.focus({preventScroll:true});
+      break;
     case 'rs-prev': case 'rs-next':
       ui.focusKey = null;
       ui.rsWk = kAdd(ui.rsWk || wkMon(curKeyOf(state)), a === 'rs-next' ? 7 : -7);
@@ -11120,24 +11628,37 @@ document.addEventListener('click', function(e){
     case 'pv-new': ui.focusKey = null; pvShowForm($('pvForm').hidden); break;
     case 'pv-cancel': ui.focusKey = null; pvShowForm(false); $('pvNewBtn').focus({preventScroll:true}); break;
     case 'pv-kind': ui.focusKey = null; pvFormKind(id); b.focus({preventScroll:true}); break;
-    case 'pf-meta': ui.focusKey = null; pfMetaSet(+id); fClear($('pfXh')); fClear($('pfXm')); break;
+    case 'pf-day': ui.focusKey = null; pfDaySet(id === '1'); fClear($('pfDmin')); fClear($('pfDmax')); b.focus({preventScroll:true}); break;   /* v81: estudo por dia, sim ou não */
     case 'pv-chip': ui.focusKey = null; $('pfMat').value = id; fClear($('pfMat')); $('pfDate').focus(); break;
+    case 'pv-chip-x':   /* v81f: tira a matéria da lista (as provas dela continuam); volta se você usar de novo */
+      ui.focusKey = null;
+      var cxs = Array.prototype.slice.call(document.querySelectorAll('#pfChips .pv-x')), cxi = cxs.indexOf(b);
+      state.mats = state.mats.filter(function(y){ return nrm(y) !== nrm(id); });
+      if(!state.matHide.some(function(y){ return nrm(y) === nrm(id); })) state.matHide = [id].concat(state.matHide).slice(0, 60);
+      persist();
+      pvChipsSync();
+      { var cxn = document.querySelectorAll('#pfChips [data-act="pv-chip"]'); (cxn[Math.min(cxi, cxn.length - 1)] || $('pfMat')).focus({preventScroll:true}); }
+      break;
     case 'pv-edit': ui.focusKey = null; ui.pvAsk = null; pvShowForm(true, id); break;
-    case 'pv-study':   /* Estudar: abre o passeio já com ela escolhida; o tempo você ajusta lá */
+    case 'pv-study':   /* v81f: Focar no cartão da prova começa na hora, como no hábito (só o Focar grande pergunta no que focar) */
       var ps = pvById(id), PF = state.foco;
       if(!ps) break;
-      ui.focusKey = null;
-      if(fBusy() && PF.prova !== ps.id){ toast('Já tem uma sessão em andamento. Pause ou volte para casa antes.'); go('passeio'); break; }
-      if(!fBusy()){ PF.prova = ps.id; PF.habito = ''; ui.tPick = 1; persist(); }
+      if(state.dead){ ui.focusKey = null; toast('A Michonne não está aqui. Traga ela de volta primeiro.'); break; }
+      if(!state.began){ ui.focusKey = null; toast('A Michonne está acordando. Tente de novo em um instante.'); break; }
+      if(fBusy() && PF.prova !== ps.id){ ui.focusKey = null; toast('Já tem uma sessão em andamento. Pause ou volte para casa antes.'); go('passeio'); break; }
+      if(PF.fimEm){ ui.focusKey = null; go('michonne'); break; }   /* já está andando com ela: só mostra */
+      if(!fBusy()){ PF.prova = ps.id; PF.habito = ''; }
       T.hsig = '';
-      go('passeio');
-      renderTimer();
+      startPause();
+      if(state.foco.fimEm){ ui.focusKey = null; go('michonne'); }   /* começou (ou voltou): mostra ela andando */
+      else renderAll();
       break;
     case 'vh':   /* v73: a hora de virar o dia */
       ui.focusKey = null;
       state.vh = Math.max(0, Math.min(VH_MAX, +id || 0));
       if(!state.dayStart) state.eh = state.vh;
-      persist(); renderVh(); b.focus({preventScroll:true});
+      else vhTry(Date.now());   /* v81: vale já para hoje (de meia-noite para 1 h, o dia ganha 1 h na hora) */
+      persist(); renderVh(); renderDay(Date.now()); b.focus({preventScroll:true});
       break;
     case 'news-tour':   /* v75: Mais → Ver as novidades */
       ui.focusKey = null;
@@ -11145,19 +11666,18 @@ document.addEventListener('click', function(e){
       newsSeen(); tutStart(0, 'news');
       break;
     case 'look': ui.focusKey = null; setLook(b.getAttribute('data-k'), id || ''); b.focus({preventScroll:true}); break;   /* v59 (P28): aparência */
-    case 'mat-chip':   /* v59: matéria da missão; tocar de novo tira */
+    case 'm2h':   /* v78: o que repete é hábito: leva o nome para Novo hábito, já em Só marcar e todos os dias */
       ui.focusKey = null;
-      var mOn = b.getAttribute('aria-pressed') !== 'true';
-      [].forEach.call($(id + 'Mc').querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', String(x === b && mOn)); if(x.hasAttribute('aria-expanded')) x.setAttribute('aria-expanded', 'false'); });
-      $(id + 'Mo').hidden = true; fClear($(id + 'Mo'));
-      break;
-    case 'mat-other':
-      ui.focusKey = null;
-      var oOn = b.getAttribute('aria-pressed') !== 'true';
-      [].forEach.call($(id + 'Mc').querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', String(x === b && oOn)); });
-      b.setAttribute('aria-expanded', String(oOn));
-      $(id + 'Mo').hidden = !oOn; fClear($(id + 'Mo'));
-      if(oOn) $(id + 'Mo').focus();
+      var m2t = $('newTitle').value.trim().replace(/\s+/g, ' ').slice(0, 40), m2f = $('hAddForm');
+      $('newTitle').value = '';
+      showNewForm('m', false);
+      go('habitos');
+      showNewForm('h', true);
+      ui.m2h = 1;
+      $('nhN').value = m2t;
+      hkSet(m2f, true);
+      $('nhWk').innerHTML = wkFields('nh', 7, WD_SUG[7]);
+      if(m2t) m2f.querySelector('[data-act="hk"][data-id="x"]').focus({preventScroll:true});   /* nome já escrito: não abre o teclado */
       break;
     case 'wk-day':   /* dia da semana do hábito (no formulário): liga ou desliga, e a quantidade acompanha */
       ui.focusKey = null;
@@ -11166,22 +11686,35 @@ document.addEventListener('click', function(e){
       $(id + 'W').value = wkSel(id).length || '';
       fClear($(id + 'W'));
       break;
-    case 'pv-mission':   /* v55: abre Missões com a missão já escrita; é só ajustar e adicionar */
-      var pm = pvById(id);
-      if(!pm) break;
+    case 'pv-open':   /* v81d: abre ou fecha o cartão da prova (um por vez, como os hábitos) */
+      ui.pvOpen = ui.pvOpen === id ? null : id; ui.pvLog = null; ui.focusKey = null;
+      ui.pvSig = ''; renderProvas();
+      { var pvo = document.querySelector('[data-fk="pvo:' + id + '"]'); if(pvo) pvo.focus({preventScroll:true}); }
+      break;
+    case 'pv-log':   /* v81c: Estudei hoje: abre (ou fecha) a escolha do mínimo ou do máximo */
+      ui.pvLog = ui.pvLog === id ? null : id;
+      ui.focusKey = ui.pvLog ? 'pvlm:' + id : 'pvl:' + id;
+      ui.pvSig = ''; renderProvas();
+      var plf = document.querySelector('[data-fk="' + ui.focusKey + '"]') || document.querySelector('[data-fk="pvlx:' + id + '"]') || b;
+      if(plf && plf.focus) plf.focus({preventScroll:true});
       ui.focusKey = null;
-      if(pvMisOn(pm) && pvMisOf(id)){ ui.openId = pvMisOf(id).id; ui.focusKey = 'open:' + ui.openId; go('missoes'); renderAll(); break; }   /* v63 */
-      go('missoes');
-      showNewForm('m', true);
-      $('newMat').innerHTML = matFields('new', pm.mat);
-      $('newTitle').value = pm.k === 'entrega' ? 'Adiantar a entrega de ' + pm.mat : 'Estudar ' + pm.mat;
-      $('newTitle').select();
+      break;
+    case 'pv-log-set':   /* v81c: marca o estudo de hoje sem o cronômetro (o quadradinho fica verde e os pontos entram) */
+      var pl = pvById(id), plk = curKeyOf(state);
+      if(!pl || !pvDayOn(pl, plk)) break;
+      ui.focusKey = 'pvs:' + id; ui.pvLog = null;
+      var plv = (b.getAttribute('data-k') === 'max' ? pl.dx : pl.dm) * 60;
+      mutate(function(){ if(!pl.ds) pl.ds = {}; var was = pl.ds[plk] || 0; if(plv > was){ pl.ds[plk] = plv; pl.sec = Math.min(3600000, pl.sec + plv - was); } }, {label:'Estudo de hoje marcado'});
       break;
     case 'pv-done': case 'pv-undone':
       var pd0 = pvById(id);
       if(!pd0) break;
       ui.focusKey = null;
-      mutate(function(){ pd0.done = a === 'pv-done'; pd0.fd = pd0.done ? curKeyOf(state) : ''; if(!pd0.done) pd0.md = ''; pvMisSync(); },{label: a === 'pv-done' ? pvName(pd0) + ' concluída' : 'Reaberta'});
+      var pvC = a === 'pv-done' && !pd0.pk ? PV_DONE_C : 0;   /* v81: a primeira vez que conclui dá 30 pontos (no dia) e 6 moedas; reabrir e concluir de novo não dá outra vez */
+      var pvSd = pd0.dm ? pvStudyDays(pd0).filter(function(d){ return d <= curKeyOf(state); }) : [], pvOk = pvSd.filter(function(d){ return pvDayMin(pd0, d) >= pd0.dm; }).length;
+      ui.pvLog = null;
+      mutate(function(){ pd0.done = a === 'pv-done'; pd0.fd = pd0.done ? curKeyOf(state) : ''; if(pvC){ pd0.pk = curKeyOf(state); state.moedas = Math.min(999999, state.moedas + pvC); } },
+        {label: a === 'pv-done' ? pvName(pd0) + ' concluída' + (pvSd.length ? ' · ' + pvOk + ' de ' + pvSd.length + (pvSd.length === 1 ? ' dia estudado' : ' dias estudados') : '') : 'Reaberta', coins:pvC});   /* v81c: diz também os dias estudados */
       if(a === 'pv-done' && !fBusy() && state.foco.prova === id) state.foco.prova = '';
       break;
     case 'pv-del-ask':
@@ -11206,7 +11739,7 @@ document.addEventListener('click', function(e){
       if(!pdel) break;
       if(state.foco.prova === id) state.foco.prova = '';   /* uma sessão em andamento continua, só sem a prova */
       if(ui.pvEdit === id) pvShowForm(false);
-      mutate(function(){ state.provas = state.provas.filter(function(p){ return p.id !== id; }); pvMisSync(); }, {label:pvName(pdel) + ' apagada'});
+      mutate(function(){ state.provas = state.provas.filter(function(p){ return p.id !== id; }); }, {label:pvName(pdel) + ' apagada'});
       $('pvNewBtn').focus({preventScroll:true});
       break;
     case 'goal-go': ui.focusKey = null; hideGoal(); break;
@@ -11330,11 +11863,10 @@ document.addEventListener('submit', function(e){
   }
   if(f.id === 'addForm'){
     var inp = $('newTitle'), t = inp.value.trim();
-    if(!fCheck(f, matErr('new').concat(t ? [] : [[inp, 'Escreva o nome da missão.']]))) return;   /* v53: só espaços também não vale, e o app avisa */
-    var nid = 'x' + Date.now().toString(36), nmat = matRead('new');
+    if(!fCheck(f, t ? [] : [[inp, 'Escreva o nome da missão.']])) return;   /* v53: só espaços também não vale, e o app avisa */
+    var nid = 'x' + Date.now().toString(36);   /* v81: missão nova não tem matéria (a prova não cria mais missão) */
     mutate(function(){
-      matUse(nmat);
-      state.missions.push({id:nid, t:t, mat:nmat, lv:+$('newLevel').value, ph:+$('newPhase').value, s:'', st:'', first:false, done:false});
+      state.missions.push({id:nid, t:t, mat:'', lv:+$('newLevel').value, ph:+$('newPhase').value, s:'', st:'', first:false, done:false});
       ui.openId = nid;
     }, {line:'Miau? Mais uma missão.', label:'Missão adicionada'});
     inp.value = '';
@@ -11343,10 +11875,10 @@ document.addEventListener('submit', function(e){
   }else if(f.classList.contains('eform')){
     var mid = f.getAttribute('data-id'), mm = findM(mid), nt = $('et-' + mid).value.trim();
     if(!mm) return;
-    if(!fCheck(f, matErr('em-' + mid).concat(nt ? [] : [[$('et-' + mid), 'Escreva o nome da missão.']]))) return;
+    if(!fCheck(f, nt ? [] : [[$('et-' + mid), 'Escreva o nome da missão.']])) return;
     ui.keep['edit:' + mid] = false; ui.focusKey = 'medit:' + mid;
-    var nst = $('es-' + mid).value.trim(), emat = matRead('em-' + mid);
-    mutate(function(){ matUse(emat); mm.t = nt; mm.mat = emat; mm.st = nst; mm.lv = +$('el-' + mid).value; mm.ph = +$('ep-' + mid).value; });
+    var nst = $('es-' + mid).value.trim();
+    mutate(function(){ mm.t = nt; mm.st = nst; mm.lv = +$('el-' + mid).value; mm.ph = +$('ep-' + mid).value; });   /* v78: a matéria não se edita mais aqui (fica a de antes, ou a da prova) */
     toast('Missão salva');
   }else if(f.classList.contains('padd')){
     var pi = f.querySelector('input'), v = pi.value.trim();
@@ -11450,6 +11982,7 @@ function pulse(){
   renderBreak(now);
   autoLick(now);
   chatPulse(now);
+  if(!document.hidden) bugGuard();
   maybeNews(now);
   maybeTut(now);   /* primeira abertura: o tutorial aparece assim que der (sem sessão de foco nem festa na tela) */
   if(ui.synced && state.jr.party && !ui.partyOpen) showParty();   /* fechou a volta com o app fechado: a festa espera você */
@@ -11474,7 +12007,7 @@ $('topTip').addEventListener('focusout', function(e){
   if(ui.topTip && to && !$('topTip').contains(to) && !(to.closest && to.closest('[data-act="explain"]'))) closeTip(false);
 });
 var rzT = 0;
-window.addEventListener('resize', function(){ clearTimeout(rzT); rzT = setTimeout(renderStats, 150); });
+window.addEventListener('resize', function(){ clearTimeout(rzT); rzT = setTimeout(function(){ renderStats(); renderBug(); }, 150); });
 document.addEventListener('visibilitychange', function(){ if(document.hidden) stopFireworks(); else{ pullRemote(); pulse(); } });
 window.addEventListener('pagehide', stopFireworks);
 
@@ -11492,6 +12025,9 @@ function renderDemo(){
   var b = function(k, id, label){ return '<button type="button" class="btn small" data-act="demo" data-k="' + k + '" data-id="' + id + '">' + esc(label) + '</button>'; };
   var h = '<h3>Modo teste <span class="demo-tag">TESTE</span></h3>' +
     '<p>' + (demoZero() ? 'Começando do zero, como para quem abre o app pela primeira vez.' : 'Tudo desbloqueado: roupas, loja, cuidados e mapa.') + ' Esta cópia salva à parte: nada daqui mexe no app de verdade.</p>' +
+    /* o que é novo na versão fica no alto, para achar sem rolar */
+    '<h4>Novo nesta versão</h4><div class="demo-row">' + b('pvdia', '', 'Prova com estudo por dia') + b('bug', 'lag', 'Fala da lagartixa') + b('bug', 'mosca', 'Fala da mosca') + '</div>' +
+    '<p>A prova vem com 3 dias de estudo para trás. Nas falas, depois de tocar, abra o sino e toque em Traduzir.</p>' +
     '<h4>Desbloquear</h4><div class="demo-row">' + (demoZero() ? b('loja', '', 'Abrir loja e guarda-roupa') + b('lv', '', 'Subir 1 nível') + b('coin', 500, '+500 moedas') + b('reset', 'all', 'Voltar a tudo desbloqueado') + b('reset', '', 'Recomeçar do zero') : b('reset', '', 'Começar do zero') + b('coin', 500, '+500 moedas')) + '</div>' +
     '<h4>Ver as cidades (ela sai passeando; o nível vai junto)</h4><div class="demo-row">';
   STOPS.forEach(function(s, i){ h += b('city', i, s.n.charAt(0).toUpperCase() + s.n.slice(1)); if(i === 1 || i === 7) h += b('city', i === 1 ? 'mar1' : 'mar7', i === 1 ? 'Navio (Atlântico)' : 'Navio (Pacífico)'); });
@@ -11577,6 +12113,14 @@ function demoAct(k, id){
   /* novidades: tutorial, nuvens de tristeza, lembretes e falas da Michonne */
   if(k === 'tut'){ if(state.walk || fBusy()){ toast('Termine a sessão de foco antes.'); return; } tutStart(0); return; }
   if(k === 'sky'){ state.ale = +id; state.aleAt = now; persist(); renderAll(); go('michonne'); toast('Alegria em ' + id + '%: ' + (+id < 15 ? 'nuvens com chuva.' : 'só as nuvens.')); return; }
+  if(k === 'pvdia'){   /* v81: prova daqui a 4 dias, com estudo por dia desde 3 dias atrás (2 cumpridos, 1 não) e 15 min hoje */
+    var tk0 = curKeyOf(state), ds0 = {}, pid = 'pd' + now.toString(36);
+    ds0[addDays(tk0, -3)] = 40 * 60; ds0[addDays(tk0, -2)] = 10 * 60; ds0[addDays(tk0, -1)] = 60 * 60; ds0[tk0] = 15 * 60;
+    state.provas.push({id:pid, k:'prova', mat:'Química', d:addDays(tk0, 4), mh:0, feitas:3, sec:125 * 60, done:false, c:now - 3 * 86400000, fd:'', sl:[], rem:1, ms:0, md:'', dm:30, dx:60, s0:addDays(tk0, -3), ds:ds0, pk:''});
+    ui.pvFocus = ui.pvOpen = pid; persist(); renderAll(); go('provas');
+    toast('Prova de Química criada: 30 min a 1 h por dia, com 3 dias para trás.');
+    return;
+  }
   if(k === 'provas'){
     var mk = function(n){ return addDays(dkey(now), n); }, old = now - 3 * 86400000;
     [{mat:'Cálculo', k:'prova', d:mk(1), mh:360, sec:5400}, {mat:'IHC', k:'entrega', d:mk(3), mh:0, sec:0}, {mat:'Física', k:'prova', d:mk(-2), mh:0, sec:1800}].forEach(function(x, i){
@@ -11586,13 +12130,19 @@ function demoAct(k, id){
     return;
   }
   if(k === 'rem'){ state.rdone = {}; ui.remAt = 0; ui.greeted = 1; persist(); go('michonne'); toast('Os lembretes chegam pelo sino, um a cada 25 s.'); return; }
-  if(k === 'talk'){ state.talk = {k:'', n:0, ids:state.talk.ids}; go('michonne'); freeTalk(now); toast('Ela mandou uma mensagem no sino.'); return; }
+  if(k === 'talk'){ state.talk.k = ''; state.talk.n = 0; go('michonne'); freeTalk(now); toast('Ela mandou uma mensagem no sino.'); return; }
+  if(k === 'bug'){   /* v77: a fala da lagartixa ou da mosca agora (no app de verdade ela é rara); o bichinho aparece ao traduzir */
+    state.bug = null; ui.bugBye = null; renderBug();
+    go('michonne'); chatPush('ev', BUG_LINE[id], {tone:'happy', ev:id});
+    toast(id === 'lag' ? 'Abra o sino e toque em Traduzir: a lagartixa aparece num outro cômodo.' : 'Abra o sino e toque em Traduzir: a mosca começa a voar pela casa.');
+    return;
+  }
   if(k === 'miss'){ ui.awayMs = 6 * HOUR; go('michonne'); missYou(); return; }
-  if(k === 'dia'){   /* v64: vira o dia na hora, para ver as missões das provas voltarem */
+  if(k === 'dia'){   /* v64: vira o dia na hora */
     if(state.walk || fBusy()){ toast('Termine a sessão de foco antes.'); return; }
-    state.dk = addDays(state.dk || dkey(state.dayStart), -1); state.dayStart -= 86400000; state.provas.forEach(function(p){ p.md = ''; });
+    state.dk = addDays(state.dk || dkey(state.dayStart), -1); state.dayStart -= 86400000;
     advance(now); persist(); renderAll(); go('missoes');
-    toast('Dia novo: as missões feitas saíram e as das provas voltaram.');
+    toast('Dia novo: as missões feitas saíram.');
     return;
   }
   if(k === 'pz'){ state.pzA = ''; go('missoes'); maybePz(); return; }
